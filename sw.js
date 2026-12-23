@@ -1,4 +1,4 @@
-const CORE_CACHE = 'gyna-tracker-core-v1';
+const CACHE_NAME = 'gyna-tracker-v2'; // بدل v1
 const RUNTIME_CACHE = 'gyna-tracker-runtime-v1';
 
 const CORE_ASSETS = [
