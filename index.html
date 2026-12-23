@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متابع موديول النسا (Group B) — Gynecology Tracker 2027</title>
+
+  <!-- Google Fonts: Cairo (Arabic) & Inter (English/Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            tealmed: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+              900: '#134E4A',
+            },
+            ambermed: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .font-en {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.65); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes drawStroke {
+      from { stroke-dashoffset: 60; opacity: 0.2; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+    .tally-stroke {
+      stroke-dasharray: 60;
+      animation: drawStroke 0.35s ease-out forwards;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-tealmed-500/20 selection:text-tealmed-700">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & 4 CLEAN TABS                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Group B Badge -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-tealmed-600 to-tealmed-700 text-white flex items-center justify-center shadow-md shadow-tealmed-600/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">
+            متابع موديول النسا <span class="font-en text-tealmed-600 dark:text-tealmed-400 text-sm font-bold">— Group B (2027)</span>
+          </h1>
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+            Group B | المدرج الكبير بمستشفى الحسين | نهاية الترم: 5 يونيو 2027
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Active Track Pill + Backup + Theme -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('resources')" id="header-track-badge" title="اضغط لتغيير مسار المذاكرة" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-tealmed-50 dark:bg-tealmed-900/30 border-tealmed-200 dark:border-tealmed-800 text-tealmed-700 dark:text-tealmed-300 hover:bg-tealmed-100 dark:hover:bg-tealmed-900/50">
+          <span>🎯</span>
+          <span id="header-track-text">مسار د. نادين</span>
+        </button>
+
+        <button onclick="openBackupModal()" title="نسخ احتياطي (تصدير/استيراد)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+        </button>
+
+        <button onclick="toggleTheme()" title="الوضع الليلي / النهاري" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 transition">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 border-t border-slate-100 dark:border-slate-800/80">
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+        <button data-tab="today" onclick="switchTab('today')" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <span>📅</span> مهام اليوم
+        </button>
+        <button data-tab="tally" onclick="switchTab('tally')" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <span>📊</span> لوحة الإنجاز (Tally Marks)
+        </button>
+        <button data-tab="errors" onclick="switchTab('errors')" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <span>🧠</span> قائمة الغلطات <span id="tab-errors-badge" class="font-en text-[11px] px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 hidden">0</span>
+        </button>
+        <button data-tab="resources" onclick="switchTab('resources')" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <span>🗺️</span> خريطة المصادر
+        </button>
+        <button data-tab="written" onclick="switchTab('written')" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2">
+          <span>✍️</span> بنك الريتن
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- COMPACT DASHBOARD STRIP: Dual Countdown + Quick Progress -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+      <!-- Countdown 1: College Start -->
+      <div class="md:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-tealmed-500 animate-pulse"></span>
+            بداية الدراسة بالكلية
+          </div>
+          <div class="font-en text-xs font-semibold text-tealmed-600 dark:text-tealmed-400 mt-0.5">2 Jan 2027</div>
+        </div>
+        <div class="flex items-center gap-1.5 font-en text-center">
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 min-w-[44px]">
+            <div class="text-base font-extrabold text-tealmed-600 dark:text-tealmed-400 leading-none" id="cd1-d">--</div>
+            <div class="text-[10px] font-arabic text-slate-400 mt-0.5">يوم</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl px-2 py-1.5 min-w-[38px]">
+            <div class="text-sm font-bold text-slate-700 dark:text-slate-200 leading-none" id="cd1-h">--</div>
+            <div class="text-[10px] font-arabic text-slate-400 mt-0.5">س</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl px-2 py-1.5 min-w-[38px]">
+            <div class="text-sm font-bold text-slate-700 dark:text-slate-200 leading-none" id="cd1-m">--</div>
+            <div class="text-[10px] font-arabic text-slate-400 mt-0.5">د</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown 2: End of Round Exam -->
+      <div class="md:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            المراجعة وامتحان End of Round
+          </div>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span id="exam-date-badge" class="font-en text-xs font-semibold text-rose-600 dark:text-rose-400">20 Feb 2027</span>
+            <button onclick="openExamDateModal()" title="تعديل تاريخ الامتحان" class="p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-rose-600 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 font-en text-center">
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 min-w-[44px]">
+            <div class="text-base font-extrabold text-rose-600 dark:text-rose-400 leading-none" id="cd2-d">--</div>
+            <div class="text-[10px] font-arabic text-slate-400 mt-0.5">يوم</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl px-2 py-1.5 min-w-[38px]">
+            <div class="text-sm font-bold text-slate-700 dark:text-slate-200 leading-none" id="cd2-h">--</div>
+            <div class="text-[10px] font-arabic text-slate-400 mt-0.5">س</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-xl px-2 py-1.5 min-w-[38px]">
+            <div class="text-sm font-bold text-slate-700 dark:text-slate-200 leading-none" id="cd2-m">--</div>
+            <div class="text-[10px] font-arabic text-slate-400 mt-0.5">د</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Progress Bar -->
+      <div class="md:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-center">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-700 dark:text-slate-200">الإنجاز: <span id="dash-days-done" class="font-en text-tealmed-600 dark:text-tealmed-400">0/73</span> يوم</span>
+          <span class="text-ambermed-600 dark:text-amber-400">🔥 <span id="dash-streak" class="font-en">0</span> يوم</span>
+          <span id="dash-pct" class="font-en text-tealmed-600 dark:text-tealmed-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="dash-bar" class="h-full bg-gradient-to-l from-tealmed-500 to-tealmed-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: FOCUSED DAY-BY-DAY VIEW (DEFAULT)                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-today" class="tab-panel space-y-4">
+
+      <!-- Day Navigation Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button onclick="navigateDay(-1)" id="btn-prev-day" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition disabled:opacity-40">
+              → اليوم السابق
+            </button>
+            <button onclick="navigateDay(1)" id="btn-next-day" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition disabled:opacity-40">
+              اليوم التالي ←
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="phase-select" onchange="selectPhaseFromDropdown(this.value)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-tealmed-500">
+              <option value="warmup">مرحلة التسخين (15 ديسمبر – 1 يناير)</option>
+              <option value="w1">الأسبوع 1 دراسة (2 – 8 يناير)</option>
+              <option value="w2">الأسبوع 2 دراسة (9 – 15 يناير)</option>
+              <option value="w3">الأسبوع 3 دراسة (16 – 22 يناير)</option>
+              <option value="vac1">إجازة نصف العام — أسبوع 1 (23 – 29 يناير)</option>
+              <option value="vac2">إجازة نصف العام — أسبوع 2 (30 يناير – 5 فبراير)</option>
+              <option value="w4">الأسبوع 4 دراسة (6 – 12 فبراير)</option>
+              <option value="w5">الأسبوع 5 دراسة (13 – 19 فبراير)</option>
+              <option value="w6">الأسبوع 6 — المراجعة وامتحان الراوند (20 – 25 فبراير)</option>
+            </select>
+
+            <button onclick="jumpToActiveDay()" class="px-3.5 py-2 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+              🎯 اذهب لليوم الحالي
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Day Number Pills for Selected Phase -->
+        <div id="week-day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+      </div>
+
+      <!-- Focused Single Day Layout (Main Card + Side Compact Pomodoro) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- SINGLE DAY CARD (8 cols) -->
+        <div id="single-day-container" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5"></div>
+
+        <!-- SIDE WIDGET: COMPACT POMODORO + QUICK TRACK INFO (4 cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>⏱️</span> مؤقت المذاكرة (Pomodoro)
+              </h3>
+              <span id="pomo-mode-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-tealmed-50 dark:bg-tealmed-900/40 text-tealmed-700 dark:text-tealmed-300">تركيز</span>
+            </div>
+
+            <div id="pomo-display" class="font-en text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight py-2">25:00</div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="setPomoPreset(25, 'focus')" data-pomo="25" class="pomo-preset py-1.5 rounded-xl text-xs font-bold bg-tealmed-600 text-white transition">25د</button>
+              <button onclick="setPomoPreset(50, 'focus')" data-pomo="50" class="pomo-preset py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">50د</button>
+              <button onclick="setPomoPreset(5, 'break')" data-pomo="5" class="pomo-preset py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">5د راحة</button>
+              <button onclick="setPomoPreset(10, 'break')" data-pomo="10" class="pomo-preset py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">10د راحة</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="pomo-start-btn" onclick="togglePomo()" class="flex-1 py-2.5 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-sm font-bold shadow-sm transition">
+                ابدأ الجلسة
+              </button>
+              <button onclick="resetPomo()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold transition">
+                إعادة
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>مذاكرة اليوم: <strong id="pomo-today-mins" class="font-en text-tealmed-600 dark:text-tealmed-400">0 min</strong></span>
+              <span>الإجمالي: <strong id="pomo-total-mins" class="font-en text-ambermed-600 dark:text-amber-400">0 min</strong></span>
+            </div>
+          </div>
+
+          <div class="bg-slate-100/80 dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 text-xs space-y-2">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+              <span>📖 مسارك الحالي في النظري</span>
+              <button onclick="switchTab('resources')" class="text-tealmed-600 dark:text-tealmed-400 hover:underline font-bold">تغيير</button>
+            </div>
+            <p id="side-track-desc" class="text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: TALLY MARKS & 73-DAY INTERACTIVE MAP                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-tally" class="tab-panel hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>🔥</span> لوحة الـ <span class="font-en text-ambermed-600 dark:text-amber-400">Tally Marks</span> (73 يوماً)
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">كل يوم تخلص مهامه الـ 3 بيتضاف له شرطة هنا، وكل 5 أيام بتقفل حزمة كاملة!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-ambermed-50 dark:bg-ambermed-600/15 border border-ambermed-200/70 dark:border-ambermed-600/30 rounded-2xl px-4 py-2 text-center">
+              <div class="text-xs font-bold text-ambermed-700 dark:text-amber-300">الأيام المنجزة</div>
+              <div class="font-en text-2xl font-extrabold text-ambermed-600 dark:text-amber-400"><span id="tally-done-count">0</span> <span class="text-sm text-slate-400">/ 73</span></div>
+            </div>
+            <div class="bg-tealmed-50 dark:bg-tealmed-900/30 border border-tealmed-200/70 dark:border-tealmed-800 rounded-2xl px-4 py-2 text-center">
+              <div class="text-xs font-bold text-tealmed-700 dark:text-tealmed-300">المهام المنجزة</div>
+              <div class="font-en text-2xl font-extrabold text-tealmed-600 dark:text-tealmed-400"><span id="tally-tasks-count">0</span> <span class="text-sm text-slate-400">/ 219</span></div>
+            </div>
+            <div class="bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200/70 dark:border-indigo-800 rounded-2xl px-4 py-2 text-center">
+              <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">أطول سلسلة</div>
+              <div class="font-en text-2xl font-extrabold text-indigo-600 dark:text-indigo-400"><span id="tally-streak-count">0</span> <span class="text-sm font-arabic">يوم</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SVG Tally Bundles -->
+        <div id="tally-board-container" class="py-6 flex flex-wrap items-center justify-center gap-5 min-h-[160px]"></div>
+
+        <!-- 73-Day Interactive Map Grouped by Phase -->
+        <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-800 dark:text-slate-100">🗺️ خريطة الـ 73 يوم حسب المراحل (اضغط على أي يوم لفتحه مباشرة)</h3>
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-tealmed-600 inline-block"></span> مكتمل</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-ambermed-500 inline-block"></span> جزئي</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span> لم يبدأ</span>
+            </div>
+          </div>
+          <div id="day-heatmap-grouped" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ERROR LOG & ACTIVE RECALL FLASHCARD MODE                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-errors" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Add New Error Card (4 cols) -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>⚡</span> أضف نقطة لقائمة الغلطات
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            أي سؤال <span class="font-en">MCQ</span> غلطت فيه، أو رقم/<span class="font-en">Cut-off</span> بتنساه، سجّله هنا في جملة واحدة عشان تراجعه بوضع الـ <span class="font-en">Active Recall</span>.
+          </p>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الوحدة / الشابتر:</label>
+              <select id="err-unit-input" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-tealmed-500">
+                <option value="Basic & Anatomy">Basic & Anatomy</option>
+                <option value="Endocrinology">Endocrinology</option>
+                <option value="General Gyn">General Gyn (Fibroid / Endo / AUB)</option>
+                <option value="Urogynecology">Urogynecology (Prolapse / SUI / Fistula)</option>
+                <option value="Infections">Infections & STDs</option>
+                <option value="Contraception">Contraception</option>
+                <option value="Oncology">Oncology</option>
+                <option value="Clinical/OSCE">Clinical / OSCE</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">السؤال أو النقطة اللي غلطت فيها:</label>
+              <textarea id="err-q-input" rows="2" placeholder="مثال: Cut-off سمك بطانة الرحم بعد انقطاع الطمث بالـ TVS؟" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-tealmed-500 resize-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الإجابة الصحيحة / الرقم / الـ Cut-off:</label>
+              <textarea id="err-a-input" rows="2" placeholder="مثال: 4–5 mm (لو أكتر بنعمل Endometrial biopsy)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-tealmed-500 resize-none"></textarea>
+            </div>
+            <button type="button" onclick="addErrorManual()" class="w-full py-2.5 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              + إضافة لقائمة الغلطات
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Log List & Active Recall Launcher (8 cols) -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <span>🧠</span> قائمة الغلطات (Error Log)
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                إجمالي: <strong id="err-total-count" class="font-en text-slate-800 dark:text-slate-200">0</strong> | محتاج مراجعة: <strong id="err-pending-count" class="font-en text-rose-600 dark:text-rose-400">0</strong> | تم تثبيته: <strong id="err-mastered-count" class="font-en text-tealmed-600 dark:text-tealmed-400">0</strong>
+              </p>
+            </div>
+            <button type="button" onclick="openFlashcardMode()" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-indigo-600 to-tealmed-600 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+              <span>🎯</span> وضع الاختبار السريع (Active Recall)
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="err-filter-unit" onchange="renderErrorLog()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <option value="all">كل الوحدات</option>
+              <option value="Basic & Anatomy">Basic & Anatomy</option>
+              <option value="Endocrinology">Endocrinology</option>
+              <option value="General Gyn">General Gyn</option>
+              <option value="Urogynecology">Urogynecology</option>
+              <option value="Infections">Infections & STDs</option>
+              <option value="Contraception">Contraception</option>
+              <option value="Oncology">Oncology</option>
+              <option value="Clinical/OSCE">Clinical / OSCE</option>
+            </select>
+            <select id="err-filter-status" onchange="renderErrorLog()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <option value="all">كل الحالات</option>
+              <option value="pending">محتاج مراجعة</option>
+              <option value="mastered">تم تثبيته ✅</option>
+            </select>
+          </div>
+
+          <!-- Cards List -->
+          <div id="error-log-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: SIMPLIFIED 4-STEP RESOURCE MAP                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-resources" class="tab-panel hidden space-y-5">
+      <!-- STEP 1: Choose Theory Track -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-tealmed-600 text-white font-en font-extrabold flex items-center justify-center text-sm shrink-0">1</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">اختر مسارك في النظري (تتحدث الفيديوهات والمصادر تلقائياً في كل يوم)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اختر مساراً واحداً والتزم به طوال الموديول لتجنب التشتت</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Track 1: Dr. Nadine -->
+          <div id="track-card-nadine" class="rounded-2xl p-5 border-2 border-tealmed-500 bg-tealmed-50/40 dark:bg-tealmed-900/15 transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white">مسار د. نادين علاء شريف</h3>
+                  <p class="text-xs text-tealmed-700 dark:text-tealmed-400 font-bold mt-0.5">الأسرع والأكثر واقعية لـ 3 ساعات/يوم (25 ساعة ≈ 16.7س بسرعة 1.5x)</p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-tealmed-100 dark:bg-tealmed-900/60 text-tealmed-700 dark:text-tealmed-300 shrink-0">الأفضل للوقت</span>
+              </div>
+              <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                <li><strong>• الشرح:</strong> فيديوهات <span class="font-en font-semibold">Gynecology 2024/2025</span> (22 فيديو) — <strong>موزعة تلقائياً داخل أيام الجدول!</strong></li>
+                <li><strong>• المذاكرة:</strong> <strong class="text-tealmed-700 dark:text-tealmed-400 font-en">Board Notes 2025 (LATEST)</strong> — محدثة ومتوافقة مع فيديوهات 2024/2025.</li>
+                <li><strong>• التقييم:</strong> <span class="font-en font-semibold">Examination Hub</span> (6 اختبارات وحدات + نماذج الإجابة + فيديو الحل).</li>
+              </ul>
+
+              <!-- Track 1 Links -->
+              <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                <div class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">🔗 روابط مسار د. نادين (محدثة):</div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://drive.google.com/file/d/1zzHHZFYAtwMIeqpNKo-cG6GvulggKx65/view" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-xs font-bold transition flex items-center justify-between gap-2 shadow-sm">
+                    <span>📄 تحميل مذكرة Board Notes 2025 (الأحدث)</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://drive.google.com/file/d/1zzHHZFYAtwMIeqpNKo-cG6GvulggKx65/view')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://sites.google.com/kasralainy.edu.eg/nadine-alaa-sherif" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-tealmed-50 dark:hover:bg-tealmed-900/30 border border-slate-200 dark:border-slate-700 text-xs font-bold text-tealmed-700 dark:text-tealmed-300 transition flex items-center justify-between gap-2">
+                    <span>🌐 موقع د. نادين الجديد (Examination Hub + Notes)</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://sites.google.com/kasralainy.edu.eg/nadine-alaa-sherif')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://www.youtube.com/@Dr.NadineAlaaSherif/playlists" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-tealmed-50 dark:hover:bg-tealmed-900/30 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+                    <span>▶️ قوائم يوتيوب د. نادين (2024/2025 + OSCE)</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://www.youtube.com/@Dr.NadineAlaaSherif/playlists')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://t.me/gynaandobsdrnadine" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-tealmed-50 dark:hover:bg-tealmed-900/30 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+                    <span>✈️ قناة تليجرام د. نادين الرسمية</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://t.me/gynaandobsdrnadine')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Separated Select Track Action -->
+            <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
+              <button type="button" onclick="selectTrack('nadine')" id="btn-choose-nadine" class="w-full py-2.5 rounded-xl text-xs font-bold transition"></button>
+            </div>
+          </div>
+
+          <!-- Track 2: Dr. Khaled + El-Mandooh -->
+          <div id="track-card-khaled" class="rounded-2xl p-5 border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900 dark:text-white">مسار د. خالد عبد الملك + المندوه</h3>
+                  <p class="text-xs text-ambermed-700 dark:text-amber-400 font-bold mt-0.5">الأعمق في الفهم (الخلطة الذهبية الأحدث: 2026 + 2025 + 2022)</p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-ambermed-100 dark:bg-ambermed-600/25 text-ambermed-800 dark:text-amber-300 shrink-0">الأكثر تفصيلاً</span>
+              </div>
+              <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                <li><strong>• الشرح (الخلطة الذهبية):</strong> <span class="font-en font-semibold">General & Misc (2026)</span> + <span class="font-en font-semibold">Endocrine & Infections (2025)</span> + <span class="font-en font-semibold">Contraception & Oncology (2022)</span> — <strong>موزعين بالروابط والمدد وشارة السنة داخل كل يوم!</strong></li>
+                <li><strong>• المذاكرة:</strong> <span class="font-en font-semibold">Summary of Gynecology Dr. Elmandooh 2021.pdf</span> + <span class="font-en font-semibold">دياجرامات د.خالد</span> + <strong class="text-red-600 dark:text-red-400 font-en">Miscellaneous new (gyn).pdf</strong>.</li>
+                <li><strong>• أداة مساعدة:</strong> ملف <span class="font-en font-semibold">اختصارات المندوه (نسخة أزهر 2021)</span>.</li>
+              </ul>
+
+              <!-- Golden Mix Info Note -->
+              <div class="p-3 rounded-xl bg-ambermed-50 dark:bg-ambermed-600/15 border border-ambermed-200 dark:border-ambermed-600/40 text-xs text-ambermed-900 dark:text-amber-200 leading-relaxed">
+                <strong>✨ لماذا الخلطة الذهبية؟</strong> لأن نسختي 2025 و 2026 غير مكتملتين لوحدهما (ينقصهما الأورام ومنع الحمل)، فجمعنا لك أحدث وأوضح تسجيل لكل شابتر تلقائياً داخل أيام الجدول.
+              </div>
+
+              <!-- Track 2 Links (Separated from Select Track Button) -->
+              <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                <div class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">🔗 روابط مسار د. خالد عبد الملك (محدثة):</div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://www.youtube.com/@drkhaledabdelmalek2468/playlists" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-ambermed-50 dark:hover:bg-ambermed-600/15 border border-slate-200 dark:border-slate-700 text-xs font-bold text-ambermed-700 dark:text-amber-300 transition flex items-center justify-between gap-2">
+                    <span>▶️ قوائم قناة د. خالد (2024 / 2025 / 2026)</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://www.youtube.com/@drkhaledabdelmalek2468/playlists')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://www.youtube.com/playlist?list=PL0_tN0panMs9Ws8WC6vcrGy0ay4oM11BR" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-ambermed-50 dark:hover:bg-ambermed-600/15 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+                    <span>▶️ بلاي ليست التسجيلات القديمة الكاملة (نظري)</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://www.youtube.com/playlist?list=PL0_tN0panMs9Ws8WC6vcrGy0ay4oM11BR')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <a href="https://www.youtube.com/playlist?list=PL0_tN0panMs82dv2ZFimYzHM6ykIuOdWr" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-ambermed-50 dark:hover:bg-ambermed-600/15 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+                    <span>▶️ بلاي ليست المراجعة — د. خالد</span>
+                    <span class="font-en text-[11px]">↗</span>
+                  </a>
+                  <button type="button" onclick="event.stopPropagation(); copyUrl('https://www.youtube.com/playlist?list=PL0_tN0panMs82dv2ZFimYzHM6ykIuOdWr')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                    📋 نسخ
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Separated Select Track Action -->
+            <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
+              <button type="button" onclick="selectTrack('khaled')" id="btn-choose-khaled" class="w-full py-2.5 rounded-xl text-xs font-bold transition"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Alternative Listening Links -->
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">🎧 مصادر سماع بديلة (اختياري للمراجعة أو الاستماع السريع):</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <a href="https://youtube.com/playlist?list=PLT31nxcY3EnbPJi8d49bbAp2tWL4W6kdi&si=E3Wb19Dr7OScaco3" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-tealmed-600 dark:hover:text-tealmed-400 px-2 py-1 truncate">
+                ▶️ مراجعة د. الشافعي ↗
+              </a>
+              <button type="button" onclick="event.stopPropagation(); copyUrl('https://youtube.com/playlist?list=PLT31nxcY3EnbPJi8d49bbAp2tWL4W6kdi&si=E3Wb19Dr7OScaco3')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                نسخ الرابط
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <a href="https://youtube.com/playlist?list=PL1Ylq1WZOjeuTFSBTrGEqKXiQM-Wxgp7B&si=ObTsPbrOSHPOJVBO" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-tealmed-600 dark:hover:text-tealmed-400 px-2 py-1 truncate">
+                ▶️ شرح د. عبد الرحمن مجدي ↗
+              </a>
+              <button type="button" onclick="event.stopPropagation(); copyUrl('https://youtube.com/playlist?list=PL1Ylq1WZOjeuTFSBTrGEqKXiQM-Wxgp7B&si=ObTsPbrOSHPOJVBO')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                نسخ الرابط
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <a href="https://youtube.com/playlist?list=PLT31nxcY3EnYq1PPIUfgyYrNo7keMsEMV&si=UFZFxD1QITTWygbY" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-tealmed-600 dark:hover:text-tealmed-400 px-2 py-1 truncate">
+                ▶️ شرح د. المندوه ↗
+              </a>
+              <button type="button" onclick="event.stopPropagation(); copyUrl('https://youtube.com/playlist?list=PLT31nxcY3EnYq1PPIUfgyYrNo7keMsEMV&si=UFZFxD1QITTWygbY')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                نسخ الرابط
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Shared MCQ & Exam Sources -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-ambermed-600 text-white font-en font-extrabold flex items-center justify-center text-sm shrink-0">2</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">مصادر الحل المشتركة (MCQ + ريتن)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">مرتبة حسب الأولوية والأقرب للامتحان</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-en font-bold text-sm text-slate-900 dark:text-white">Gynecology Lectures Bank</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300">أولوية #1</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">بنك محاضرات القسم 2023 (مجاب وغير مجاب) — 28 قسم يشمل MCQ + ريتن + Formative & Shock.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-en font-bold text-sm text-slate-900 dark:text-white">Examination Hub (د. نادين)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300">أساسي #2</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">6 اختبارات وحدات محدثة (<span class="font-en">Test Sheet + Key Answer + Video Sol.</span>). <strong>القاعدة الذهبية:</strong> حِل ثم صحّح، وافتح فيديو الحل للأسئلة اللي غلطت فيها فقط.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-en font-bold text-sm text-slate-900 dark:text-white">Dr. Farouk Haseeb MCQs</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">تدريب إضافي</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">كتاب دكتور قديم بالقسم؛ ممتاز للتدريب الإضافي على الـ MCQ في أسبوع المراجعة.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 & STEP 4: Clinical/OSCE + Warnings Side-by-Side -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Step 3: Clinical / OSCE -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white font-en font-extrabold flex items-center justify-center text-sm shrink-0">3</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">مصادر العملي والـ OSCE (مشتركة للمسارين)</h2>
+          </div>
+          <p class="text-xs text-ambermed-700 dark:text-amber-300 bg-ambermed-50 dark:bg-ambermed-600/15 p-3 rounded-xl border border-ambermed-200/70 dark:border-ambermed-600/30">
+            <strong>ملاحظة صريحة:</strong> لم ترشّح القناة كتاباً خارجياً مخصصاً للـ OSCE، وأهم المصادر المتاحة حالياً للمسارين:
+          </p>
+          <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+            <li>• <strong>محاضرات الكلية المجمعة 2023:</strong> محاضرة 58 (<span class="font-en">Clinical breast exam</span>) ومحاضرة 59 (<span class="font-en">Clinical gyna exam</span>).</li>
+            <li>• <strong>مذكرة د. نادين (<span class="font-en">Notes of 2023.pdf</span>):</strong> الآلات (<span class="font-en">Instruments</span> ص 69–70) وأخذ التاريخ المرضي (<span class="font-en">History</span> ص 72–77).</li>
+            <li>• <strong>ملف <span class="font-en">Gynecology contents.pdf</span>:</strong> قائمة 22 حالة كلينيكال + 9 CBL (تم توزيعها بالكامل على جدولك اليومي).</li>
+          </ul>
+
+          <!-- Shared OSCE Videos Box -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">🎬 فيديوهات العملي والـ OSCE (مهمة جداً للمسارين):</div>
+            <div class="flex items-center gap-2">
+              <a href="https://www.youtube.com/watch?v=_PasO_AZ0C4" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-800 dark:text-indigo-200 transition flex items-center justify-between gap-2">
+                <span>▶️ OSCE sheet 29/12/2024 — د. نادين (<span class="font-en">1:14:19</span>)</span>
+                <span class="font-en text-[11px]">↗</span>
+              </a>
+              <button type="button" onclick="copyUrl('https://www.youtube.com/watch?v=_PasO_AZ0C4')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                📋 نسخ
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="https://www.youtube.com/watch?v=9JHBwWZIr2Q" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+                <span>▶️ شرح الآلات (Instruments) — محاضرة 21 د. نادين (<span class="font-en">1:24:10</span>)</span>
+                <span class="font-en text-[11px]">↗</span>
+              </a>
+              <button type="button" onclick="copyUrl('https://www.youtube.com/watch?v=9JHBwWZIr2Q')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+                📋 نسخ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Warnings -->
+        <div class="bg-red-50/70 dark:bg-red-950/25 rounded-3xl p-6 border border-red-200/80 dark:border-red-900/50 space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-red-600 text-white font-en font-extrabold flex items-center justify-center text-sm shrink-0">4</span>
+            <h2 class="text-base font-extrabold text-red-700 dark:text-red-300">قائمة التحذيرات (مصادر تجنبها)</h2>
+          </div>
+          <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2 leading-relaxed">
+            <li>❌ <strong>كتاب د. خالد نفسه:</strong> وصفته الدفعة بأنه "مش أحسن حاجة" — اكتفي بدياجراماته فقط.</li>
+            <li>❌ <strong>كتاب المندوه الكبير (<span class="font-en">Main book</span>):</strong> الـ <span class="font-en">Summary</span> كافي تماماً ويوفر وقتك.</li>
+            <li>❌ <strong>نسخة دياجرامات مكتبة تبارك بدون <span class="font-en">Miscellaneous</span>:</strong> ينقصها <span class="font-en">SUI</span> و <span class="font-en">Bartholin</span>!</li>
+            <li>❌ <strong>فيديوهات الأناتومي الطويلة:</strong> لا تضيع وقتك فيها؛ التزم بأسئلة المنسق الـ 3.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Final Revision Playlists Reference (For Week 6 Only) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🔁</span> قوائم المراجعة النهائية (مرجع لأسبوع الامتحان فقط — الأسبوع 6)
+          </h2>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">لا تفتحها الآن لتجنب التشتت</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          روابط جاهزة محفوظة لك هنا عشان ترجعلها فقط في أسبوع المراجعة النهائية (<span class="font-en font-bold">20 – 25 Feb 2027</span>) بعد ما تخلص الشرح الأساسي:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="flex items-center gap-2">
+            <a href="https://www.youtube.com/playlist?list=PL0_tN0panMs82dv2ZFimYzHM6ykIuOdWr" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-ambermed-50 dark:hover:bg-ambermed-600/15 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+              <span>▶️ بلاي ليست المراجعة — د. خالد عبد الملك</span>
+              <span class="font-en text-[11px]">↗</span>
+            </a>
+            <button type="button" onclick="copyUrl('https://www.youtube.com/playlist?list=PL0_tN0panMs82dv2ZFimYzHM6ykIuOdWr')" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+              📋 نسخ
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="https://www.youtube.com/@Dr.NadineAlaaSherif/playlists" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-tealmed-50 dark:hover:bg-tealmed-900/30 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-between gap-2">
+              <span>▶️ مراجعات د. نادين (Week Revisions 2026/2027)</span>
+              <span class="font-en text-[11px]">↗</span>
+            </a>
+            <button type="button" onclick="copyUrl('https://www.youtube.com/@Dr.NadineAlaaSherif/playlists')" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition shrink-0">
+              📋 نسخ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive File Prep Checklist -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🖨️ قائمة تحميل وطباعة الملفات (حسب مسارك المختار)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">علّم على كل ملف بعد ما تحمله أو تطبعه</p>
+        </div>
+        <div id="files-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: WRITTEN BANK & GROUP B LOGISTICS                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-written" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Written Bank -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">بنك أسئلة الريتن المؤكدة (High-Yield Written)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">أسئلة المنسق في الأناتومي + أسئلة بنك محاضرات القسم</p>
+            </div>
+            <span id="written-progress-badge" class="font-en text-sm font-bold px-3 py-1 rounded-xl bg-tealmed-50 dark:bg-tealmed-900/40 text-tealmed-700 dark:text-tealmed-300 self-start sm:self-auto">0 / 12</span>
+          </div>
+
+          <input type="text" id="written-search" oninput="renderWrittenList()" placeholder="🔍 ابحث في أسئلة الريتن (مثال: Anatomy, PCOS, HRT)..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-tealmed-500" />
+
+          <div id="written-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Group B Official Logistics -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>🏥</span> لوجستيات ومواعيد Group B (رسمي 2027)
+            </h3>
+            <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed">
+              <p><strong>• المحاضرات النظرية:</strong> بالمدرج الكبير بمستشفى الحسين الجامعي (<span class="font-en">11:00 AM – 1:00 PM</span>).</p>
+              <p><strong>• الراوندات والعملي:</strong> قسم النسا بمستشفى الحسين — المبنى القديم الدور الرابع (تبدأ فعلياً <span class="font-en">9:00–9:30 AM</span>).</p>
+              <p><strong>• المقرر الاختياري (9):</strong> كل يوم <strong>خميس</strong> من <span class="font-en font-bold">2:00 – 3:00 PM</span> بالدور الرابع بالكلية (مدينة نصر).</p>
+              <p><strong>• إجازة منتصف العام:</strong> من <span class="font-en font-bold">23/1</span> إلى <span class="font-en font-bold">5/2/2027</span> (أسبوعان).</p>
+              <p><strong>• المراجعة وامتحان الراوند:</strong> من <span class="font-en font-bold">20/2</span> إلى <span class="font-en font-bold">25/2/2027</span>.</p>
+              <p><strong>• امتحان نهاية الترم (End of Semester):</strong> يبدأ يوم <span class="font-en font-bold">5/6/2027</span>.</p>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50 dark:bg-indigo-950/30 rounded-3xl p-6 border border-indigo-200/80 dark:border-indigo-900/50 space-y-2">
+            <h3 class="text-sm font-extrabold text-indigo-800 dark:text-indigo-300">📅 خريطة Group B لباقي الترم التاسع</h3>
+            <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+              <li>• <strong>2/1 – 25/2:</strong> Gynecology & WH (الحالي)</li>
+              <li>• <strong>27/2 – 25/3:</strong> Neurology & Neurosurgery</li>
+              <li>• <strong>27/3 – 8/4:</strong> Emergency Medicine</li>
+              <li>• <strong>17/4 – 27/5:</strong> Obstetrics Module</li>
+              <li>• <strong>5/6/2027:</strong> End of Semester Exam</li>
+            </ul>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">💾 النسخ الاحتياطي ونقل التقدم</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">صدّر تقدمك كملف JSON أو استرده على جهاز آخر في أي وقت.</p>
+            <button onclick="openBackupModal()" class="w-full py-2.5 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-xs font-bold transition">فتح إعدادات النسخ الاحتياطي والتصفير</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (Exam Date & Backup/Reset)                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-exam-date" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+      <h3 class="text-base font-extrabold text-slate-900 dark:text-white">تعديل تاريخ امتحان End of Round</h3>
+      <input type="date" id="exam-date-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-en text-sm focus:outline-none focus:ring-2 focus:ring-tealmed-500" />
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-exam-date')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">إلغاء</button>
+        <button onclick="saveExamDate()" class="px-5 py-2 rounded-xl text-sm font-bold bg-tealmed-600 hover:bg-tealmed-700 text-white transition">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">النسخ الاحتياطي ونقل التقدم</h3>
+        <button onclick="closeModal('modal-backup')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        بياناتك محفوظة تلقائياً على هذا الجهاز. صدّر ملف <span class="font-en">JSON</span> لنقل تقدمك بسهولة بين التابلت واللابتوب.
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="exportBackup()" class="px-4 py-3 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-xs font-bold transition">⬇️ تصدير نسخة (JSON)</button>
+        <label class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition text-center cursor-pointer">
+          ⬆️ استيراد نسخة
+          <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </label>
+      </div>
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div id="reset-confirm-box" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 mb-3 text-xs text-red-700 dark:text-red-300 space-y-2">
+          <p class="font-bold">هل أنت متأكد؟ سيتم مسح جميع المهام المنجزة والملاحظات والـ Tally Marks.</p>
+          <div class="flex gap-2">
+            <button onclick="confirmResetProgress()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold">نعم، امسح الكل</button>
+            <button onclick="document.getElementById('reset-confirm-box').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold border border-slate-200 dark:border-slate-700">تراجع</button>
+          </div>
+        </div>
+        <button onclick="document.getElementById('reset-confirm-box').classList.remove('hidden')" class="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 text-xs font-bold transition">
+          🗑️ تصفير التقدم بالكامل (Reset Progress)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Recall Flashcard Modal -->
+  <div id="modal-flashcard" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎯</span>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">وضع الاختبار السريع (Active Recall)</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="fc-counter" class="font-en text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">1 / 1</span>
+          <button type="button" onclick="closeModal('modal-flashcard')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+      </div>
+
+      <div id="fc-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC (73-DAY OFFICIAL GROUP B TIMETABLE)      -->
+  <!-- ===================================================================== -->
+  <script>
+    const PHASE_META = {
+      warmup: { label: 'مرحلة التسخين', time: '1.5–2 ساعة/يوم', badge: 'bg-ambermed-100 dark:bg-ambermed-600/25 text-ambermed-700 dark:text-amber-300', groupTitle: '🔥 مرحلة التسخين (15 ديسمبر – 1 يناير)' },
+      w1:     { label: 'الأسبوع 1 دراسة', time: '3 ساعات/يوم', badge: 'bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300', groupTitle: '📚 أسابيع الدراسة 1–3 (2 يناير – 22 يناير)' },
+      w2:     { label: 'الأسبوع 2 دراسة', time: '3 ساعات/يوم', badge: 'bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300', groupTitle: '📚 أسابيع الدراسة 1–3 (2 يناير – 22 يناير)' },
+      w3:     { label: 'الأسبوع 3 دراسة', time: '3 ساعات/يوم', badge: 'bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300', groupTitle: '📚 أسابيع الدراسة 1–3 (2 يناير – 22 يناير)' },
+      vac1:   { label: 'إجازة نصف العام (أسبوع 1)', time: '2–3 ساعات/يوم', badge: 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300', groupTitle: '🟣 إجازة منتصف العام (23 يناير – 5 فبراير)' },
+      vac2:   { label: 'إجازة نصف العام (أسبوع 2)', time: '2.5–3 ساعات/يوم', badge: 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300', groupTitle: '🟣 إجازة منتصف العام (23 يناير – 5 فبراير)' },
+      w4:     { label: 'الأسبوع 4 دراسة', time: '3 ساعات/يوم', badge: 'bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300', groupTitle: '📚 أسابيع الدراسة 4–5 (6 فبراير – 19 فبراير)' },
+      w5:     { label: 'الأسبوع 5 دراسة', time: '3 ساعات/يوم', badge: 'bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300', groupTitle: '📚 أسابيع الدراسة 4–5 (6 فبراير – 19 فبراير)' },
+      w6:     { label: 'أسبوع المراجعة والامتحان', time: 'مراجعة مكثفة', badge: 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300', groupTitle: '🎯 أسبوع المراجعة وامتحان نهاية الراوند (20 – 25 فبراير)' },
+    };
+
+    // Helper to build exact Arabic date labels cleanly from YYYY-MM-DD
+    const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const AR_MONTHS = { 12: 'ديسمبر', 1: 'يناير', 2: 'فبراير' };
+    function formatArDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${AR_DAYS[dt.getDay()]} ${d} ${AR_MONTHS[m]} ${y}`;
+    }
+
+    // 73-Day Official Group B Schedule (Dec 15, 2026 -> Feb 25, 2027)
+    const SCHEDULE_DATA = [
+      // === WARM-UP PHASE (18 DAYS: 15 Dec 2026 -> 1 Jan 2027) ===
+      { id: 1, phase: 'warmup', date: '2026-12-15', title: 'التجهيز وحسم المسار + Anatomy (1)',
+        alert: { type: 'red', text: 'تنبيه المنسق (ريتن مؤكد): Support of Uterus و Blood supply of Uterus و Pelvic Ureter. لا تضيع وقتك في سماع فيديوهات أناتومي طويلة؛ ذاكرهم مباشرة من محاضرات الكلية.' },
+        theory: 'تجهيز وطباعة ملفاتك + Anatomy: Support of the Uterus (Primary & Secondary supports)',
+        srcNadine: 'Notes of 2023.pdf (ص 29–31) + محاضرات الكلية المجمعة',
+        srcKhaled: 'محاضرات الكلية المجمعة + دياجرامات د. خالد (Anatomy)',
+        clinical: 'تصفح سريع لملف Gynecology contents.pdf للتعرف على الـ 22 حالة كلينيكال',
+        mcq: 'كتابة وتثبيت سؤال الريتن #1: Support of the Uterus' },
+      { id: 2, phase: 'warmup', date: '2026-12-16', title: 'Anatomy (2): Blood Supply & Pelvic Ureter',
+        alert: { type: 'red', text: 'ريتن مؤكد من المنسق: Blood supply of Uterus (Arterial, Venous, Lymphatic) + Pelvic Ureter (Course, Dangerous points, Protection).' },
+        theory: 'Blood supply of the Uterus + Surgical anatomy of the Pelvic Ureter',
+        srcNadine: 'Notes of 2023.pdf (ص 29–31) + محاضرات الكلية 1 و 2',
+        srcKhaled: 'محاضرات الكلية 1 و 2 + دياجرامات د. خالد (Anatomy)',
+        clinical: 'مراجعة نقاط خطر إصابة الحالب أثناء استئصال الرحم (Dangerous points)',
+        mcq: 'حل بنك محاضرات القسم (قسم 1: Anatomy) + كتابة سؤالي الريتن #2 و #3' },
+      { id: 3, phase: 'warmup', date: '2026-12-17', title: 'Embryology & Development of Female Genital Tract',
+        alert: { type: 'blue', text: 'اربط الـ Embryology بالـ Congenital anomalies لأنها بتتكرر كتير جداً في الـ MCQ.' },
+        theory: 'Embryology & Development of female genital tract (Mullerian, Wolffian, Urogenital sinus)',
+        srcNadine: 'موقع د. نادين (2022/2023) + Notes of 2023.pdf (ص 32)',
+        srcKhaled: 'فيديوهات د. خالد (1.5x) + Summary El-Mandooh (Basic Science)',
+        clinical: 'قراءة خطوات History taking in Gynecology (مذكرة د. نادين ص 72–77)',
+        mcq: 'تثبيت جدول اشتقاقات القنوات والأعضاء التناسلية' },
+      { id: 4, phase: 'warmup', date: '2026-12-18', title: 'جمعة التسخين 1 (راحة وتقفيل)',
+        alert: { type: 'blue', text: 'يوم هادئ للراحة أو تقفيل أي نقطة ناقصة من أول 3 أيام.' },
+        theory: 'مراجعة سريعة لأسئلة المنسق الـ 3 في الأناتومي + الـ Embryology',
+        srcNadine: 'Notes of 2023.pdf (ص 29–32)',
+        srcKhaled: 'دياجرامات د. خالد (Anatomy)',
+        clinical: 'مراجعة خفيفة لـ Menstrual history',
+        mcq: 'تصفية أي أسئلة مؤجلة بدون ضغط' },
+      { id: 5, phase: 'warmup', date: '2026-12-19', title: 'Mullerian Duct Congenital Anomalies',
+        alert: { type: 'amber', text: 'ركز جداً على المقارنة بين MRKH و AIS (Testicular feminization) في الـ Karyotype والـ Sexual hair.' },
+        theory: 'Mullerian duct congenital anomalies (Imperforate hymen, MRKH, AIS, Septate, Bicornuate, Didelphys)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 32)',
+        srcKhaled: 'دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'قراءة CBL (1): Mullerian Duct Anomalies',
+        mcq: 'حل بنك محاضرات القسم (قسم 2: Embryology & Congenital anomalies)' },
+      { id: 6, phase: 'warmup', date: '2026-12-20', title: 'Physiology (1): Ovarian Cycle & HPO Axis',
+        alert: { type: 'blue', text: 'مهم جداً: الفسيولوجي أساس شابتر الـ Endocrinology بالكامل؛ اسمعه بتركيز تام (ريتن: Two cell theory & Pituitary hormones).' },
+        theory: 'Physiology of hypothalamo-hypophysial portal tract, Folliculogenesis, Ovulation & Ovarian cycle',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 7)',
+        srcKhaled: 'فيديوهات د. خالد (Endocrinology) + دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'ربط الهرمونات بأعراض التبويض (Mittelschmerz, Cervical mucus)',
+        mcq: 'كتابة سؤالي الريتن: Two-cell theory & Pituitary hormones (enumerate)' },
+      { id: 7, phase: 'warmup', date: '2026-12-21', title: 'Physiology (2): Menstrual Cycle & Cyclic Changes',
+        alert: { type: 'blue', text: 'احفظ الـ Maturation index و Spinnbarkeit و Fern test لأنهم مضمونين في الـ MCQ.' },
+        theory: 'Physiology of menstruation & menstrual cycle (Proliferative & Secretory endometrium, Cervical & Vaginal changes)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 7)',
+        srcKhaled: 'فيديوهات د. خالد + دياجرامات د. خالد (Endocrinology)',
+        clinical: 'تطبيق التغيرات الدورية في تقييم التبويض (Day 21 Progesterone, BBT)',
+        mcq: 'حل بنك محاضرات القسم (قسم 3: Physiology of menstrual cycle)' },
+      { id: 8, phase: 'warmup', date: '2026-12-22', title: 'Normal & Abnormal Puberty',
+        alert: { type: 'blue', text: 'احفظ ترتيب علامات البلوغ الطبيعي (Tanner staging) وأسباب Precocious puberty (True vs Pseudo).' },
+        theory: 'Normal Puberty (Sequence & Tanner staging) + Abnormal Puberty (Precocious & Delayed)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 9)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Endocrinology)',
+        clinical: 'Tutorial: Algorithm for diagnosis of delayed puberty',
+        mcq: 'حل بنك محاضرات القسم (قسم 4: Puberty)' },
+      { id: 9, phase: 'warmup', date: '2026-12-23', title: 'Menopause & Hormonal Replacement Therapy (HRT)',
+        alert: { type: 'red', text: 'ريتن متكرر في بنك القسم: Define menopause & enumerate clinical features + Contraindications of HRT.' },
+        theory: 'Menopause (Hormonal changes, Clinical manifestations, Complications) & HRT',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 9)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Endocrinology)',
+        clinical: 'Case 3: Post-menopausal Osteoporosis',
+        mcq: 'حل بنك محاضرات القسم (قسم 5: Menopause) + كتابة سؤالي الريتن' },
+      { id: 10, phase: 'warmup', date: '2026-12-24', title: 'Amenorrhea (1): Outflow & Uterine Causes',
+        alert: { type: 'amber', text: 'ركز على Asherman syndrome بعد الـ Curettage، والـ Hysteroscopy كأفضل تشخيص وعلاج.' },
+        theory: 'Amenorrhea definitions, Classification, Cryptomenorrhea (Imperforate hymen), Uterine causes (Asherman, MRKH, AIS)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 8)',
+        srcKhaled: 'فيديوهات د. خالد + دياجرامات د. خالد (Endocrinology)',
+        clinical: 'Case 1: 1ry Amenorrhea + CBL (2): 1ry Amenorrhea',
+        mcq: 'مراجعة جدول الفروق بين أسباب الـ 1ry amenorrhea بوجود وغياب 2ry sexual characters' },
+      { id: 11, phase: 'warmup', date: '2026-12-25', title: 'جمعة التسخين 2 (راحة وتقفيل)',
+        alert: { type: 'blue', text: 'راجع بتركيز ما تبقى من بنك القسم (أقسام 1–5) قبل استكمال الـ Amenorrhea.' },
+        theory: 'مراجعة سريعة للفسيو، البلوغ، انقطاع الطمث، والجزء الأول من الـ Amenorrhea',
+        srcNadine: 'Notes of 2023.pdf (ص 7–9)',
+        srcKhaled: 'دياجرامات د. خالد (Endocrinology)',
+        clinical: 'مراجعة سريعة لـ Cases 1 & 3',
+        mcq: 'تقفيل أي أسئلة ناقصة في بنك القسم (أقسام 1–5)' },
+      { id: 12, phase: 'warmup', date: '2026-12-26', title: 'Amenorrhea (2): Ovarian, Pituitary & Workup',
+        alert: { type: 'amber', text: 'احفظ الـ Workup scheme (Progesterone withdrawal test & E+P test) — مهم جداً للحالات والـ MCQ.' },
+        theory: 'Amenorrhea: Ovarian (Turner, POI), Pituitary (Sheehan, Prolactinoma, Empty sella), Hypothalamic (Kallmann) + Workup Algorithm',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 8)',
+        srcKhaled: 'فيديوهات د. خالد + دياجرامات د. خالد (Endocrinology)',
+        clinical: 'Tutorial: Algorithm for diagnosis of 1ry & 2ry Amenorrhea + Case 2 (PMB)',
+        mcq: 'التدرب على تطبيق مخطط الـ Workup على 3 حالات افتراضية' },
+      { id: 13, phase: 'warmup', date: '2026-12-27', title: 'تأسيس العملي (1): History Taking & Breast Exam',
+        alert: { type: 'blue', text: 'تأسيس ممتاز عشان تدخل أول راوند كلينيكال في المستشفى وإنت جاهز وفاهم.' },
+        theory: 'مراجعة سريعة لنقاط الـ Amenorrhea',
+        srcNadine: 'Notes of 2023.pdf (ص 72–77: Clinical History taking)',
+        srcKhaled: 'محاضرة الكلية المجمعة 58 (Clinical breast exam) + Notes ص 72–77',
+        clinical: 'History taking in Gynecology (GPL / FPAL) + General & Breast Examination',
+        mcq: 'التدرب الشفوي على أخذ Menstrual & Obstetric History' },
+      { id: 14, phase: 'warmup', date: '2026-12-28', title: 'تأسيس العملي (2): Local Exam (PV & Cusco)',
+        alert: { type: 'blue', text: 'احفظ موانع عمل الـ PV examination (Virgin, Placenta previa, PROM).' },
+        theory: 'مراجعة سريعة لـ Physiology & Puberty',
+        srcNadine: 'محاضرة الكلية 59 + Notes of 2023.pdf (ص 69: Speculum)',
+        srcKhaled: 'محاضرة الكلية المجمعة 59 (Clinical gyna examination)',
+        clinical: 'Local Gynecological Exam (PV & Cusco speculum) + مراجعة Cases 1–3',
+        mcq: 'مراجعة أخطاء بنك القسم (أقسام 1–5)' },
+      { id: 15, phase: 'warmup', date: '2026-12-29', title: 'تثبيت أسئلة الريتن التأسيسية',
+        alert: { type: 'amber', text: 'تأكد إنك كتبت بإيدك أسئلة الريتن الـ 7 الأولى (Anatomy + Physio + Menopause).' },
+        theory: 'مراجعة شاملة لـ Anatomy, Embryology, Physiology, Puberty, Menopause, Amenorrhea',
+        srcNadine: 'Notes of 2023.pdf (ص 7–9 و 29–32)',
+        srcKhaled: 'دياجرامات د. خالد (Anatomy & Endocrinology)',
+        clinical: 'مراجعة سريعة لـ CBL (1) و CBL (2)',
+        mcq: 'حل جزء الـ Amenorrhea & Menopause من Dr. Nadine Test 1' },
+      { id: 16, phase: 'warmup', date: '2026-12-30', title: 'استكمال اختبار التسخين الشامل',
+        alert: { type: 'blue', text: 'شرح إجابات أسئلة د. نادين متاح على قناتها في يوتيوب (بلاي ليست Round tests).' },
+        theory: 'مراجعة نقاط الضعف التي ظهرت في الحل',
+        srcNadine: 'Notes of 2023.pdf (ص 7–9)',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'مراجعة سريعة لخطوات Breast & Local Exam',
+        mcq: 'استكمال Dr. Nadine MCQ: Test 1 (الأسئلة الخاصة بالأساسيات و Amenorrhea)' },
+      { id: 17, phase: 'warmup', date: '2026-12-31', title: 'مراجعة ختامية لمرحلة التسخين',
+        alert: { type: 'blue', text: 'برافو! أنهيت تأسيس الأسبوع الأول بالكامل قبل ما الكلية تبدأ.' },
+        theory: 'قراءة سريعة للجداول والمخططات بدون إرهاق',
+        srcNadine: 'Notes of 2023.pdf',
+        srcKhaled: 'دياجرامات د. خالد',
+        clinical: 'تجهيز البالطو والأدوات وجدول راوندات Group B',
+        mcq: 'مراجعة سريعة للأخطاء السابقة' },
+      { id: 18, phase: 'warmup', date: '2027-01-01', title: 'راحة تامة قبل انطلاق الكلية غداً',
+        alert: { type: 'blue', text: 'خذ راحة ذهنية تامة اليوم عشان تبدأ الكلية غداً بطاقة عالية.' },
+        theory: 'راحة تامة — لا يوجد مذاكرة جديدة',
+        srcNadine: 'راحة تامة',
+        srcKhaled: 'راحة تامة',
+        clinical: 'تأكيد مكان المحاضرات (المدرج الكبير بمستشفى الحسين) والراوندات (الدور الرابع)',
+        mcq: 'لا يوجد حل اليوم — استعد لبداية قوية!' },
+
+      // === WEEK 1 OF COLLEGE (2 Jan -> 8 Jan 2027) ===
+      { id: 19, phase: 'w1', date: '2027-01-02', title: 'أول يوم كلية! تثبيت Anatomy + Anovulation',
+        alert: { type: 'amber', text: 'المحاضرات بالمدرج الكبير بمستشفى الحسين (11–1)، والراوندات بالدور الرابع المبنى القديم (تبدأ فعلياً 9–9:30 صباحاً).' },
+        theory: 'تثبيت محاضرة اليوم (Anatomy) + البدء في Anovulation (Hypo / Eu / Hyper-gonadotrophic)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 10)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Endocrinology)',
+        clinical: 'راوند: History taking in Gynecology',
+        mcq: 'مراجعة بنك القسم (قسم 1: Anatomy) + تفريق أنواع الـ Anovulation' },
+      { id: 20, phase: 'w1', date: '2027-01-03', title: 'PCOS (Polycystic Ovary Syndrome) & Hirsutism',
+        alert: { type: 'red', text: 'ريتن مؤكد في بنك القسم: Def of PCO (Rotterdam) & US criteria (Adams) + سؤال MCQ شهير: Weight loss & exercise كخط أول!' },
+        theory: 'PCOS (Pathophysiology, Criteria, Hormonal profile, Management) + Hirsutism + Hyperprolactinemia',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 10)',
+        srcKhaled: 'فيديوهات د. خالد + دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'راوند: General & Breast Examination + Case 4 (PCOS)',
+        mcq: 'حل بنك محاضرات القسم (قسم 6: PCO & Anovulation) + كتابة سؤال الريتن' },
+      { id: 21, phase: 'w1', date: '2027-01-04', title: 'تثبيت Physiology & CBL Anovulation',
+        alert: { type: 'blue', text: 'بما إنك مخلص الفسيو في التسخين، ركز اليوم على أي زيادات من دكتور المحاضرة وإقفال Test 1.' },
+        theory: 'مراجعة وتثبيت Ovarian & Menstrual cycle مع زيادات المحاضرة',
+        srcNadine: 'Notes of 2023.pdf (ص 7 و 10)',
+        srcKhaled: 'دياجرامات د. خالد (Endocrinology)',
+        clinical: 'راوند: Local Exam (PV & Cusco) + CBL (3): Anovulation',
+        mcq: 'استكمال Dr. Nadine MCQ: Test 1 (Endocrinology 1) كاملاً' },
+      { id: 22, phase: 'w1', date: '2027-01-05', title: 'تثبيت Puberty, Menopause & Cases 1–3',
+        alert: { type: 'blue', text: 'اربط بين النظري اللي ذاكرته في التسخين وبين حالات الراوند (Cases 1–3).' },
+        theory: 'مراجعة Puberty & Menopause (HRT) مع ملاحظات المحاضرة',
+        srcNadine: 'Notes of 2023.pdf (ص 9)',
+        srcKhaled: 'Summary El-Mandooh (Endocrinology)',
+        clinical: 'راوند: Case 1 (1ry Amenorrhea), Case 2 (PMB), Case 3 (Osteoporosis)',
+        mcq: 'مراجعة سريعة لأسئلة الريتن في Menopause & HRT' },
+      { id: 23, phase: 'w1', date: '2027-01-06', title: 'تثبيت Amenorrhea + CBL POF',
+        alert: { type: 'blue', text: 'راجع الفرق بين POF (High FSH/LH) و Hypothalamic amenorrhea (Low FSH/LH).' },
+        theory: 'مراجعة Amenorrhea workup + Premature Ovarian Failure (POF)',
+        srcNadine: 'Notes of 2023.pdf (ص 8 و 10)',
+        srcKhaled: 'دياجرامات د. خالد (Endocrinology)',
+        clinical: 'راوند: CBL (4): Premature ovarian failure',
+        mcq: 'مراجعة أخطاء Dr. Nadine Test 1' },
+      { id: 24, phase: 'w1', date: '2027-01-07', title: 'تجميع الأسبوع الأول + المقرر الاختياري',
+        alert: { type: 'amber', text: 'تنبيه الخميس: لا تنسَ محاضرة المقرر الاختياري (9) اليوم من الساعة 2:00 إلى 3:00 عصراً بالدور الرابع بالكلية!' },
+        theory: 'تجميع ومراجعة كل إضافات الأسبوع الأول (Basic + Endocrine 1)',
+        srcNadine: 'Notes of 2023.pdf (ص 7–10)',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'مراجعة حالات الأسبوع الأول (Cases 1–4)',
+        mcq: 'مراجعة سريعة لبنك القسم (أقسام 1–6)' },
+      { id: 25, phase: 'w1', date: '2027-01-08', title: 'جمعة الأسبوع 1 (راحة وتقفيل)',
+        alert: { type: 'blue', text: 'قفل أي نقطة وقعت منك في الأسبوع الأول وارتاح عشان الأسبوع الثاني.' },
+        theory: 'تقفيل أي تراكمات بسيطة من الأسبوع الأول',
+        srcNadine: 'Notes of 2023.pdf',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'راحة',
+        mcq: 'تصفية أي أسئلة مؤجلة' },
+
+      // === WEEK 2 OF COLLEGE (9 Jan -> 15 Jan 2027) ===
+      { id: 26, phase: 'w2', date: '2027-01-09', title: 'Female Infertility (Diagnosis & Management)',
+        alert: { type: 'blue', text: 'احفظ توقيتات فحوصات العقم بدقة: HSG (Day 7 بعد الدورة)، Serum Progesterone (Day 21).' },
+        theory: 'Female Infertility: Etiology (Ovarian, Tubal, Uterine, Cervical), Investigations & Management',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 11)',
+        srcKhaled: 'فيديوهات د. خالد (Infertility) + Summary El-Mandooh',
+        clinical: 'Case 5: 1ry Infertility + Case 6: 2ry Infertility',
+        mcq: 'حل جزء الـ Infertility من Dr. Nadine Test 2 (س 1–21)' },
+      { id: 27, phase: 'w2', date: '2027-01-10', title: 'Ovulation Induction & OHSS',
+        alert: { type: 'red', text: 'ريتن في بنك القسم: Drugs used in ovarian stimulation + Properties of optimal stimulation protocol.' },
+        theory: 'Ovulation induction (Clomiphene citrate, Letrozole, Gonadotropins) + OHSS (Pathophysiology & Management)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 10–11)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Infertility)',
+        clinical: 'مراجعة بروتوكول متابعة التبويض بالسونار (Folliculometry)',
+        mcq: 'حل بنك محاضرات القسم (قسم 7: Induction of ovulation & OHSS) + كتابة سؤال الريتن' },
+      { id: 28, phase: 'w2', date: '2027-01-11', title: 'Male Infertility & ART',
+        alert: { type: 'red', text: 'ريتن في بنك القسم: Discuss male factor as a part of Infertility + Mention types of ART & 2 suitable patients for each.' },
+        theory: 'Male infertility (WHO criteria, causes, ttt) + ART (IUI, IVF, ICSI, GIFT, ZIFT: steps & indications)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 11)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Infertility)',
+        clinical: 'قراءة وتفسير تقرير Semen analysis (Oligo/Astheno/Teratozoospermia)',
+        mcq: 'حل بنك محاضرات القسم (قسم 8: Male infertility & ART) + كتابة سؤالي الريتن' },
+      { id: 29, phase: 'w2', date: '2027-01-12', title: 'Dysmenorrhea & PMTS (PMS)',
+        alert: { type: 'red', text: 'ريتن في بنك القسم: Mention definition, types, and treatment of Dysmenorrhea + Enumerate symptoms of PMS.' },
+        theory: 'Dysmenorrhea (1ry spasmodic vs 2ry congestive vs Endometriosis) + Premenstrual Syndrome (PMS)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 14)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Endocrinology)',
+        clinical: 'مراجعة CBL (1) Session 2 & CBL (2) Session 2',
+        mcq: 'حل بنك محاضرات القسم (قسم 9: Dysmenorrhea & PMS) + كتابة سؤالي الريتن' },
+      { id: 30, phase: 'w2', date: '2027-01-13', title: 'Abnormal Uterine Bleeding (AUB / DUB)',
+        alert: { type: 'red', text: 'ريتن في بنك القسم: Short account on Menorrhagia + Types and treatment of DUB (ركز على PALM-COEIN و Metropathia hemorrhagica).' },
+        theory: 'AUB: FIGO 2011 (PALM-COEIN), Exclusion of pregnancy & contraception, DUB & Metropathia hemorrhagica',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 14)',
+        srcKhaled: 'فيديوهات د. خالد + دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'Case 7: Perimenopausal IUB + Case 8: AUB',
+        mcq: 'حل بنك محاضرات القسم (قسم 10: AUB) + كتابة سؤالي الريتن' },
+      { id: 31, phase: 'w2', date: '2027-01-14', title: 'تجميع الأسبوع الثاني + المقرر الاختياري',
+        alert: { type: 'amber', text: 'تنبيه الخميس: محاضرة المقرر الاختياري (9) اليوم من الساعة 2:00 إلى 3:00 عصراً بالدور الرابع بالكلية!' },
+        theory: 'مراجعة سريعة لمواضيع الأسبوع الثاني (Infertility, ART, Dysmenorrhea, AUB)',
+        srcNadine: 'Notes of 2023.pdf (ص 11 و 14)',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'مراجعة Cases 5–8',
+        mcq: 'مراجعة أخطاء بنك القسم (أقسام 7–10)' },
+      { id: 32, phase: 'w2', date: '2027-01-15', title: 'جمعة الأسبوع 2 (راحة وتقفيل)',
+        alert: { type: 'blue', text: 'تقفيل أي موضوع متأخر من الأسبوع الثاني + راحة.' },
+        theory: 'تقفيل أي جزء ناقص في Infertility أو AUB',
+        srcNadine: 'Notes of 2023.pdf',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'راحة',
+        mcq: 'تثبيت أسئلة الريتن للأسبوع الثاني' },
+
+      // === WEEK 3 OF COLLEGE (16 Jan -> 22 Jan 2027) ===
+      { id: 33, phase: 'w3', date: '2027-01-16', title: 'Pelvic Organ Prolapse (1): Risk Factors & Vaginal',
+        alert: { type: 'amber', text: 'فرّق بدقة بين Cystocele و Rectocele و Enterocele (hernia of Douglas pouch) في الأعراض والفحص.' },
+        theory: 'POP: Etiology, Risk factors, Classification, Vaginal prolapse (Anterior & Posterior)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 16)',
+        srcKhaled: 'فيديوهات د. خالد (General Gyn) + Summary El-Mandooh',
+        clinical: 'Tutorial: Uterine support, diagnosis of degree of prolapse',
+        mcq: 'حل بنك محاضرات القسم (قسم 11: Pelvic organ prolapse)' },
+      { id: 34, phase: 'w3', date: '2027-01-17', title: 'Pelvic Organ Prolapse (2): Uterine & Vault Prolapse',
+        alert: { type: 'amber', text: 'احفظ اختيار العملية المناسبة لكل درجة وعمر: Fothergill vs Vaginal hysterectomy vs Sacrospinous fixation vs LeFort vs Pessary.' },
+        theory: 'Uterine prolapse (Degrees 1st/2nd/3rd/Procidentia, Trophic ulcer, Management) + Vault Prolapse',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 16)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Urogynecology)',
+        clinical: 'Case 9: Complete procidentia + CBL (5): Mass protruding from vulva',
+        mcq: 'حل بنك محاضرات القسم (أقسام 12 و 13: Genital & Uterine prolapse)' },
+      { id: 35, phase: 'w3', date: '2027-01-18', title: 'Urinary Incontinence (SUI & Detrusor Overactivity)',
+        alert: { type: 'red', text: 'تحذير مهم جداً: موضوع Stress Urinary Incontinence غير موجود في الملف المجمع القديم لدياجرامات د. خالد ولا نسخة مكتبة تبارك! ذاكره من ملف Miscellaneous new (gyn).pdf أو مذكرة د. نادين ص 17.' },
+        theory: 'Urinary Incontinence: Definition, Classification, SUI (Bonney, Q-tip, TVT, TOT, Burch) + Detrusor overactivity',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 17)',
+        srcKhaled: 'ملف Miscellaneous new (gyn).pdf (ص 53–54) + Summary El-Mandooh',
+        clinical: 'Case 10: Urinary incontinence + Tutorial: Urodynamics',
+        mcq: 'حل أسئلة Prolapse & SUI من Dr. Nadine Test 3' },
+      { id: 36, phase: 'w3', date: '2027-01-19', title: 'Genitourinary & Rectovaginal Fistula + RVF Uterus',
+        alert: { type: 'amber', text: 'ركز على أسباب VVF في الدول النامية (Obstetric) مقابل المتقدمة (Surgical)، واختبار Three-swab، ودرجات Perineal tear.' },
+        theory: 'Genitourinary Fistula (VVF, Ureterovaginal) + Rectovaginal fistula + Old complete perineal tear + RVF uterus',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 17)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Urogynecology)',
+        clinical: 'Case 11: Fecal incontinence + استخدام Sim’s speculum في فحص VVF',
+        mcq: 'حل بنك محاضرات القسم (أقسام 14 و 15: Fistula & Genitourinary fistula)' },
+      { id: 37, phase: 'w3', date: '2027-01-20', title: 'Leucorrhea & Vulvovaginitis',
+        alert: { type: 'amber', text: 'احفظ جدول المقارنة بين Candida و Trichomonas (Strawberry cervix, treat partner) و Bacterial Vaginosis (Clue cells, Whiff test).' },
+        theory: 'Leucorrhea causes & DD + Lower genital tract infections (Candida, Trichomonas, Bacterial Vaginosis)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 18)',
+        srcKhaled: 'فيديوهات د. خالد (Infections) + دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'Tutorial: Microbiology of vaginal infection',
+        mcq: 'حل بنك محاضرات القسم (أقسام 16 و 17: Leucorrhea & Vulvovaginal infections)' },
+      { id: 38, phase: 'w3', date: '2027-01-21', title: 'Cervicitis, PID, STDs & TB + المقرر الاختياري',
+        alert: { type: 'amber', text: 'تنبيه الخميس: محاضرة المقرر الاختياري (9) اليوم من الساعة 2:00 إلى 3:00 عصراً بالدور الرابع بالكلية! (انتبه في النظري: D&C ممنوع في علاج PID).' },
+        theory: 'Cervicitis, Acute & Chronic PID (Fitz-Hugh-Curtis), Pyometra, STDs, Chronic granulomatous (TB, Syphilis) & Bartholin cyst',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 19–21 و 28)',
+        srcKhaled: 'فيديوهات د. خالد + Miscellaneous (Bartholin ص 55–56) + Summary El-Mandooh',
+        clinical: 'Case 12: Contact vaginal bleeding + CBL (6): PID',
+        mcq: 'حل Dr. Nadine MCQ: Test 6 (Infections)' },
+      { id: 39, phase: 'w3', date: '2027-01-22', title: 'جمعة الأسبوع 3 — بداية إجازة نصف العام غداً!',
+        alert: { type: 'blue', text: 'أنهيت أول 3 أسابيع دراسة! خد راحة النهاردة واستعد لاستغلال إجازة منتصف العام بذكاء.' },
+        theory: 'مراجعة سريعة جداً لعناوين الأسبوع الثالث بدون ضغط',
+        srcNadine: 'Notes of 2023.pdf (ص 16–21)',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'مراجعة سريعة لـ Cases 9–12',
+        mcq: 'تصفية أي أسئلة ناقصة في بنك القسم (أقسام 11–17)' },
+
+      // === MID-YEAR VACATION WEEK 1 (23 Jan -> 29 Jan 2027): FULL REVIEW OF WEEKS 1-3 ===
+      { id: 40, phase: 'vac1', date: '2027-01-23', title: 'خطة الإجازة: مراجعة وتقفيل الأساسيات والغدد 1',
+        alert: { type: 'purple', text: 'استراتيجية إجازة منتصف العام (أسبوعان): الأسبوع 1 لتقفيل ومراجعة كل ما سبق (الأسابيع 1–3) وحل بنوكها بالكامل، والأسبوع 2 للتقدم في شباتر الأسبوع 4 و 5 بهدوء بدون ضغط حضور!' },
+        theory: 'مراجعة سريعة: Anatomy (أسئلة المنسق), Embryology, Physiology, Puberty, Menopause, Amenorrhea',
+        srcNadine: 'Notes of 2023.pdf (ص 7–9 و 29–32)',
+        srcKhaled: 'دياجرامات د. خالد (Anatomy & Endocrinology)',
+        clinical: 'مراجعة History taking + Breast & Local Exam',
+        mcq: 'مراجعة أخطاء بنك القسم (أقسام 1–5) + Dr. Nadine Test 1' },
+      { id: 41, phase: 'vac1', date: '2027-01-24', title: 'مراجعة وتقفيل الغدد 2 والعقم و AUB',
+        alert: { type: 'purple', text: 'ثبّت أسئلة الريتن كلها من بنك القسم لحد دلوقتي (12 سؤال ريتن تقريباً خلصوا!).' },
+        theory: 'مراجعة سريعة: Anovulation, PCOS, Infertility (Male & Female), OHSS, ART, Dysmenorrhea, AUB',
+        srcNadine: 'Notes of 2023.pdf (ص 10–11 و 14)',
+        srcKhaled: 'دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'مراجعة Cases 4–8',
+        mcq: 'مراجعة أخطاء بنك القسم (أقسام 6–10) + إعادة حل أسئلة الريتن كتابةً' },
+      { id: 42, phase: 'vac1', date: '2027-01-25', title: 'مراجعة وتقفيل المسالك (Prolapse, SUI, Fistula)',
+        alert: { type: 'purple', text: 'ركز على الفروق بين عمليات الـ Prolapse والـ SUI عشان متتلخبطش في الـ MCQ.' },
+        theory: 'مراجعة سريعة: POP, SUI, Detrusor overactivity, VVF, RVF, Perineal tear',
+        srcNadine: 'Notes of 2023.pdf (ص 16–17)',
+        srcKhaled: 'Miscellaneous new (SUI) + Summary El-Mandooh',
+        clinical: 'مراجعة Cases 9–11',
+        mcq: 'حل Dr. Nadine MCQ: Test 3 (Prolapse, SUI & Fistula) + بنك القسم (11–15)' },
+      { id: 43, phase: 'vac1', date: '2027-01-26', title: 'مراجعة وتقفيل العدوى (Infections & STDs)',
+        alert: { type: 'purple', text: 'راجع جدول المقارنة بين التهابات المهبل وأدوية الـ PID.' },
+        theory: 'مراجعة سريعة: Leucorrhea, Vulvovaginitis, Cervicitis, PID, STDs, TB & Syphilis',
+        srcNadine: 'Notes of 2023.pdf (ص 18–21 و 28)',
+        srcKhaled: 'دياجرامات د. خالد (Infections) + Summary El-Mandooh',
+        clinical: 'مراجعة Case 12 + Tutorial Microbiology',
+        mcq: 'حل ومراجعة Dr. Nadine MCQ: Test 6 (Infections) + بنك القسم (16–17)' },
+      { id: 44, phase: 'vac1', date: '2027-01-27', title: 'يوم راحة وتجديد طاقة (إجازة نصف العام)',
+        alert: { type: 'purple', text: 'استمتع بالإجازة اليوم! الراحة جزء أساسي من خطة المذاكرة عشان متتعبش قبل ما نبدأ الشباتر الجديدة.' },
+        theory: 'راحة تامة',
+        srcNadine: 'راحة تامة',
+        srcKhaled: 'راحة تامة',
+        clinical: 'راحة تامة',
+        mcq: 'راحة تامة' },
+      { id: 45, phase: 'vac1', date: '2027-01-28', title: 'اختبار شامل على نصف المنهج الأول',
+        alert: { type: 'purple', text: 'قيم مستواك في أول 3 أسابيع قبل ما ننتقل لباقي المنهج.' },
+        theory: 'مراجعة أي نقطة ضعيفة ظهرت أثناء الحل',
+        srcNadine: 'Notes of 2023.pdf (ص 7–11، 14، 16–21)',
+        srcKhaled: 'دياجرامات د. خالد',
+        clinical: 'مراجعة سريعة لعناوين Cases 1–12',
+        mcq: 'حل Dr. Nadine: Revision Test 1 (Endocrinology) & Revision Test 4 (Infections)' },
+      { id: 46, phase: 'vac1', date: '2027-01-29', title: 'جمعة الإجازة 1 (راحة)',
+        alert: { type: 'purple', text: 'استعد للأسبوع الثاني من الإجازة — هنسبق فيه في Fibroid و Endometriosis و Contraception!' },
+        theory: 'راحة أو تصفية أي مهام صغيرة مؤجلة',
+        srcNadine: 'راحة',
+        srcKhaled: 'راحة',
+        clinical: 'راحة',
+        mcq: 'راحة' },
+
+      // === MID-YEAR VACATION WEEK 2 (30 Jan -> 5 Feb 2027): GET AHEAD ON WEEK 4 & EARLY WEEK 5 ===
+      { id: 47, phase: 'vac2', date: '2027-01-30', title: 'التقدم في الإجازة: Fibroid (1) Pathology & C/P',
+        alert: { type: 'red', text: 'نقطة امتحان مضمونة: Red degeneration في الحمل علاجها Conservative فقط (Analgesics, rest, fluids) — Never surgery!' },
+        theory: 'Fibroid (Leiomyoma): Etiology, Types, Degenerations, Clinical picture & Complications',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 12)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Uterus)',
+        clinical: 'Case 14: Pelvic mass + Tutorial: DD of pelvi-abdominal swelling',
+        mcq: 'مراجعة مضاعفات الـ Fibroid مع الحمل + أسباب Symmetrical vs Asymmetrical enlarged uterus' },
+      { id: 48, phase: 'vac2', date: '2027-01-31', title: 'Fibroid (2): Diagnosis & Management',
+        alert: { type: 'amber', text: 'احفظ احتياطات الـ Myomectomy وخطر Sarcoma لو الورم كبر بعد الـ Menopause.' },
+        theory: 'Fibroid: Investigations (TVS, Hysteroscopy), Expectant, Medical (GnRH), UAE, Myomectomy & Hysterectomy',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 12)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Uterus)',
+        clinical: 'Tutorial: Hysterectomy principles, types & techniques',
+        mcq: 'حل Dr. Nadine MCQ: Test 2 (أسئلة Fibroid: س 35–64)' },
+      { id: 49, phase: 'vac2', date: '2027-02-01', title: 'Endometriosis & Adenomyosis',
+        alert: { type: 'amber', text: 'الـ Laparoscopy هو الـ Gold standard للـ Endometriosis، بينما الـ Adenomyosis بيعمل Halban sign.' },
+        theory: 'Endometriosis (Theories, Sites, Pain, Infertility, Management) + Adenomyosis',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 13)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Uterus)',
+        clinical: 'Case 13: Chronic pelvic pain + Case 15: Endometriosis + CBL (7)',
+        mcq: 'استكمال Dr. Nadine MCQ: Test 2 (أسئلة Endometriosis & Adenomyosis: س 65–79)' },
+      { id: 50, phase: 'vac2', date: '2027-02-02', title: 'Endoscopic Surgery (Laparoscopy & Hysteroscopy)',
+        alert: { type: 'blue', text: 'اربط بين استخدامات Hysteroscopy (Asherman, Submucous fibroid, Septum) و Laparoscopy (Endometriosis, Tubal patency).' },
+        theory: 'Laparoscopy (Principles, indications, complications) + Hysteroscopy',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 33)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Operative)',
+        clinical: 'Case 16: Patient preparation for laparoscopy + Tutorial Video',
+        mcq: 'تثبيت مضاعفات الـ Laparoscopy (Bladder perforation, Bowel injury, Gas embolism)' },
+      { id: 51, phase: 'vac2', date: '2027-02-03', title: 'Contraception (1 & 2): All Methods, IUCD & Emergency',
+        alert: { type: 'red', text: 'تنبيه مهم جداً: أثناء الرضاعة (Lactation) ممنوع أي وسيلة فيها Estrogen — بنستخدم Progesterone only فقط (POP, Injectables, Implants, IUD).' },
+        theory: 'Contraception: Local, Physiological, Hormonal (COCP, POP, Injectables), IUCD (Copper & Mirena), Emergency & Sterilization',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 15 — ملخصة في صفحة واحدة!)',
+        srcKhaled: 'فيديوهات د. خالد + Summary El-Mandooh (Contraception)',
+        clinical: 'Case 22: Contraception counselling + Medical eligibility criteria',
+        mcq: 'حل بنك القسم (أقسام 24 و 25: Contraception & IUCD) + Dr. Nadine Test 3 (Contraception)' },
+      { id: 52, phase: 'vac2', date: '2027-02-04', title: 'Intersex, FGM, Vaginismus + بداية Oncology (Vulva & Vagina)',
+        alert: { type: 'purple', text: 'ابدأ بقراءة Scheme for Oncology عشان يسهل عليك حفظ كل الأورام في الأسبوع الجاي.' },
+        theory: 'Intersex, Ambiguous genitalia, FGM, Vaginismus + Scheme for Oncology + Vulval (VIN/Ca) & Vaginal (VAIN/Ca) neoplasia',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 22، 27، 32)',
+        srcKhaled: 'فيديوهات د. خالد + دياجرامات د. خالد (FGM & Oncology)',
+        clinical: 'Case 17: Vulval lesion + Case 21: Dyspareunia',
+        mcq: 'حل بنك القسم (أقسام 18، 19، 23: VAIN, Vaginal Ca, Vaginismus)' },
+      { id: 53, phase: 'vac2', date: '2027-02-05', title: 'جمعة الإجازة 2 — راحة قبل العودة للكلية غداً',
+        alert: { type: 'purple', text: 'إنجاز رائع في الإجازة! هترجع الكلية بكرة وأنت مخلص أغلب المنهج ومش فاضلك غير باقي الأورام والمراجعة.' },
+        theory: 'راحة أو تصفية أي نقطة ناقصة من أسبوع الإجازة الثاني',
+        srcNadine: 'راحة',
+        srcKhaled: 'راحة',
+        clinical: 'تجهيز البالطو للعودة للكلية غداً (الأسبوع الرابع)',
+        mcq: 'راحة' },
+
+      // === WEEK 4 OF COLLEGE (6 Feb -> 12 Feb 2027): ONCOLOGY + INSTRUMENTS ===
+      { id: 54, phase: 'w4', date: '2027-02-06', title: 'Cervical Neoplasia (HPV, CIN & Cancer Cervix)',
+        alert: { type: 'red', text: 'نقاط امتحان أساسية: HPV (16, 18), Transformation zone, Pap smear, Post-coital bleeding، وسبب الوفاة الأشهر في Ca Cervix هو Uremia!' },
+        theory: 'Cervical neoplasia: HPV, CIN (Diagnosis & Management) + Invasive Cervical Carcinoma (Staging, Wertheim op, Radiotherapy)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 24)',
+        srcKhaled: 'فيديوهات د. خالد (Oncology) + دياجرامات د. خالد + Summary El-Mandooh',
+        clinical: 'Tutorial: Cervical Cytology (Pap smear) & HPV vaccination',
+        mcq: 'حل Dr. Nadine MCQ: Test 4 (الجزء الخاص بـ Cancer Cervix)' },
+      { id: 55, phase: 'w4', date: '2027-02-07', title: 'Endometrial Hyperplasia & Endometrial Carcinoma',
+        alert: { type: 'red', text: 'قاعدة ذهبية: Post-menopausal bleeding = Endometrial Ca until proved otherwise! (TVS cutoff 4–5mm، Fractional curettage، Corpus cancer syndrome).' },
+        theory: 'Endometrial Hyperplasia + Endometrial Carcinoma (Risk factors, Staging, Fractional curettage, Pipelle, TAH+BSO)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 23)',
+        srcKhaled: 'فيديوهات د. خالد (Oncology) + Summary El-Mandooh',
+        clinical: 'Case 18: Post-menopausal bleeding + Tutorial: Endometrial sampling',
+        mcq: 'حل بنك القسم (قسم 20: Endometrial hyperplasia & Ca) + استكمال Dr. Nadine Test 4' },
+      { id: 56, phase: 'w4', date: '2027-02-08', title: 'Adnexal Mass & Benign Ovarian Tumors',
+        alert: { type: 'amber', text: 'ركز على Dermoid cyst (Mature teratoma / Struma ovarii) و Meigs syndrome (Ovarian fibroma + Ascites + Pleural effusion).' },
+        theory: 'DD of Adnexal mass + Functional ovarian cysts + Benign Ovarian Tumors (Serous, Mucinous, Dermoid, Fibroma)',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 25 و 28)',
+        srcKhaled: 'فيديوهات د. خالد (Oncology) + Summary El-Mandooh',
+        clinical: 'Case 19: Post-hysterectomy follow-up + Case 20: Adnexal mass',
+        mcq: 'حل بنك محاضرات القسم (أقسام 21 و 22: Adnexal masses & Benign ovarian tumors)' },
+      { id: 57, phase: 'w4', date: '2027-02-09', title: 'Malignant Ovarian Tumors',
+        alert: { type: 'amber', text: 'أخطر ورم نسا (Silent killer)، الـ Staging بتاعه جراحي (Surgical staging)، وأشهر نوع Papillary serous cystadenocarcinoma.' },
+        theory: 'Malignant Ovarian Tumors (Epithelial, Germ cell: Dysgerminoma/EST, Sex cord: Granulosa, Krukenberg) + Management',
+        srcNadine: 'موقع د. نادين + Notes of 2023.pdf (ص 26)',
+        srcKhaled: 'فيديوهات د. خالد (Oncology) + Summary El-Mandooh',
+        clinical: 'Tutorial: Ultrasound Criteria of ovarian malignancy (Bilateral, solid, multilocular, ascites)',
+        mcq: 'حل Dr. Nadine MCQ: Test 5 (Oncology 2)' },
+      { id: 58, phase: 'w4', date: '2027-02-10', title: 'Oncology Screening, Tumor Markers & Staging',
+        alert: { type: 'amber', text: 'احفظ Tumor Markers زي اسمك: CA-125 (Epithelial ovary/Endometriosis), AFP (Endodermal sinus tumor), Beta-hCG (Choriocarcinoma), Inhibin (Granulosa).' },
+        theory: 'Screening of gynecological malignancy + Tumor markers + Revision on Staging + Chemo/Radiotherapy',
+        srcNadine: 'Notes of 2023.pdf (ص 22–27) + محاضرات الكلية 47 و 60',
+        srcKhaled: 'دياجرامات د. خالد (Oncology) + محاضرات الكلية 47 و 60',
+        clinical: 'Tutorial: Tumor markers & Diagnostic tools in gyn oncology',
+        mcq: 'حل بنك محاضرات القسم (قسم 28: Cancer Screening)' },
+      { id: 59, phase: 'w4', date: '2027-02-11', title: 'OBGYN Instruments (OSCE) + المقرر الاختياري',
+        alert: { type: 'amber', text: 'تنبيه الخميس: محاضرة المقرر الاختياري (9) اليوم من الساعة 2:00 إلى 3:00 عصراً بالدور الرابع بالكلية!' },
+        theory: 'مراجعة سريعة لـ D&C (Indications & Complications) + تثبيت جدول مقارنات الأورام',
+        srcNadine: 'Notes of 2023.pdf (ص 69–70: Instruments in OBGYN)',
+        srcKhaled: 'Notes of 2023.pdf (ص 69–70) + Summary El-Mandooh (Operative)',
+        clinical: 'حفظ استخدامات ومضاعفات الآلات الجراحية (Cusco, Sim’s, Vulsellum, Sound, Hegar, Curette) + Cases 13–17',
+        mcq: 'حل Dr. Nadine MCQ: Test 7 (Basic Gynecology)' },
+      { id: 60, phase: 'w4', date: '2027-02-12', title: 'جمعة الأسبوع 4 — انتهاء المنهج بالكامل! 🎉',
+        alert: { type: 'blue', text: 'مبروك! كده خلصت المنهج بالكامل وقدامك أسبوع كامل قبل أسبوع المراجعة والامتحان.' },
+        theory: 'مقارنة سريعة لـ Staging و Treatment لكل أورام الـ Oncology',
+        srcNadine: 'Notes of 2023.pdf (ص 22–27)',
+        srcKhaled: 'دياجرامات د. خالد (Oncology)',
+        clinical: 'تقفيل أي نواقص في Cases 13–17',
+        mcq: 'التأكد من إنهاء جميع أقسام بنك محاضرات القسم (1–25 و 28)' },
+
+      // === WEEK 5 OF COLLEGE (13 Feb -> 19 Feb 2027): CASES 18-22, TESTS & WEAK-SPOT REVISION ===
+      { id: 61, phase: 'w5', date: '2027-02-13', title: 'تقفيل حالات الأورام (Cases 18–20) + اختبار الأورام',
+        alert: { type: 'blue', text: 'الأسبوع الخامس مخصص لتقفيل الـ OSCE وحل اختبارات المراجعة وتصفية نقاط الضعف.' },
+        theory: 'مراجعة نقاط الضعف في الأورام (Oncology)',
+        srcNadine: 'Notes of 2023.pdf (ص 22–28)',
+        srcKhaled: 'دياجرامات د. خالد (Oncology)',
+        clinical: 'تقفيل Cases 18–20 + Tutorials (Pap smear, Endometrial sampling, US criteria)',
+        mcq: 'حل Dr. Nadine: Revision Test 3 (Oncology)' },
+      { id: 62, phase: 'w5', date: '2027-02-14', title: 'تقفيل Cases 21–22 + مراجعة General Gyn',
+        alert: { type: 'blue', text: 'راجع Fibroid و Endometriosis و Prolapse و Contraception بسرعة وتركيز.' },
+        theory: 'مراجعة سريعة لـ General Gyn & Urogynecology',
+        srcNadine: 'Notes of 2023.pdf (ص 12–17)',
+        srcKhaled: 'دياجرامات د. خالد (General Gyn) + Miscellaneous new',
+        clinical: 'تقفيل Cases 21 & 22 (Dyspareunia & Contraception counselling)',
+        mcq: 'حل Dr. Nadine: Revision Test 2 (General)' },
+      { id: 63, phase: 'w5', date: '2027-02-15', title: 'تدريب MCQ إضافي (كتاب د. فاروق حسيب)',
+        alert: { type: 'blue', text: 'استخدم كتاب د. فاروق حسيب للتدرب على صياغات أسئلة القسم.' },
+        theory: 'مراجعة سريعة لـ Endocrinology & Infertility',
+        srcNadine: 'Notes of 2023.pdf (ص 7–11)',
+        srcKhaled: 'دياجرامات د. خالد (Endocrinology)',
+        clinical: 'مراجعة خطوات Breast & Local Examination (محاضرتي 58 و 59)',
+        mcq: 'حل أسئلة مختارة من Gynaecology MCQs Dr. Farouk haseeb.pdf' },
+      { id: 64, phase: 'w5', date: '2027-02-16', title: 'اختبار شامل أول على المنهج (All Gyn)',
+        alert: { type: 'amber', text: 'سجّل أي سؤال تغلط فيه في كراسة الأخطاء عشان تراجعه ليلة الامتحان.' },
+        theory: 'مراجعة نقاط الضعف التي تظهر من الاختبار',
+        srcNadine: 'Notes of 2023.pdf',
+        srcKhaled: 'Summary El-Mandooh',
+        clinical: 'بروفة سريعة على أخذ Menstrual & Obstetric History',
+        mcq: 'حل Dr. Nadine: Revision Test 5 (All Gynecology)' },
+      { id: 65, phase: 'w5', date: '2027-02-17', title: 'اختبار شامل ثاني + مراجعة بنك الريتن',
+        alert: { type: 'amber', text: 'افتح تاب "بنك الريتن والتنبيهات" وتأكد إنك حافظ الـ 12 سؤال عن ظهر قلب.' },
+        theory: 'مراجعة شاملة لـ Infections & Contraception',
+        srcNadine: 'Notes of 2023.pdf (ص 15 و 18–21)',
+        srcKhaled: 'دياجرامات د. خالد (Infections & Contraception)',
+        clinical: 'مراجعة سريعة لـ OBGYN Instruments (ص 69–70)',
+        mcq: 'حل Dr. Nadine: Revision Test 6 (All Gynecology) + مراجعة بنك الريتن' },
+      { id: 66, phase: 'w5', date: '2027-02-18', title: 'آخر يوم دراسة بالراوند + المقرر الاختياري',
+        alert: { type: 'amber', text: 'تنبيه الخميس: محاضرة المقرر الاختياري (9) اليوم من الساعة 2:00 إلى 3:00 عصراً بالدور الرابع بالكلية! (آخر يوم قبل أسبوع الامتحان).' },
+        theory: 'مراجعة سريعة لـ Anatomy (أسئلة المنسق) + Embryology + Intersex & FGM',
+        srcNadine: 'Notes of 2023.pdf (ص 29–32)',
+        srcKhaled: 'دياجرامات د. خالد (Anatomy)',
+        clinical: 'مراجعة سريعة لأهم النقاط العملية في الـ 22 حالة',
+        mcq: 'مراجعة أخطاء اختبارات الأسبوع الخامس' },
+      { id: 67, phase: 'w5', date: '2027-02-19', title: 'جمعة ما قبل أسبوع الامتحان (تهدئة وتنظيم)',
+        alert: { type: 'rose', text: 'غداً يبدأ أسبوع المراجعة وامتحان الـ End of Round (20–25 فبراير)! رتب ورقك ونام كويس.' },
+        theory: 'قراءة سريعة لفهرس المنهج وتحديد أولويات المراجعة',
+        srcNadine: 'Notes of 2023.pdf',
+        srcKhaled: 'دياجرامات د. خالد',
+        clinical: 'تجهيز البالطو والأدوات لأسبوع الامتحانات',
+        mcq: 'تجميع ملفات الامتحانات النهائية والبصمجة المتاحة لدفعتك' },
+
+      // === WEEK 6 — REVISION & END OF ROUND EXAM (20 Feb -> 25 Feb 2027) ===
+      { id: 68, phase: 'w6', date: '2027-02-20', title: 'مراجعة مكثفة 1: Basic & Endocrinology',
+        alert: { type: 'rose', text: 'أسبوع المراجعة والامتحان (20–25 فبراير): ركز على العناوين الرئيسية، أسئلة الريتن، وبنك القسم.' },
+        theory: 'مراجعة سريعة كاملة: Anatomy, Embryology, Physiology, Puberty, Menopause, Amenorrhea, PCOS, Infertility',
+        srcNadine: 'Notes of 2023.pdf (ص 7–11 و 29–32)',
+        srcKhaled: 'دياجرامات د. خالد (Anatomy & Endocrinology)',
+        clinical: 'مراجعة Cases 1–6',
+        mcq: 'بنك القسم: Formative exam (قسم 26) + مراجعة ريتن الأناتومي والفسيو والغدد' },
+      { id: 69, phase: 'w6', date: '2027-02-21', title: 'مراجعة مكثفة 2: General Gyn & Urogynecology',
+        alert: { type: 'rose', text: 'لا تنسَ مراجعة SUI من ملف Miscellaneous لو مسارك د. خالد.' },
+        theory: 'مراجعة سريعة كاملة: AUB, Dysmenorrhea, Fibroid, Endometriosis, Adenomyosis, Prolapse, SUI, Fistula',
+        srcNadine: 'Notes of 2023.pdf (ص 12–14، 16–17)',
+        srcKhaled: 'دياجرامات د. خالد (General) + Miscellaneous new',
+        clinical: 'مراجعة Cases 7–15',
+        mcq: 'بنك القسم: Shock exam (قسم 27) + مراجعة ريتن AUB & Dysmenorrhea' },
+      { id: 70, phase: 'w6', date: '2027-02-22', title: 'مراجعة مكثفة 3: Infections, Contraception & Oncology',
+        alert: { type: 'rose', text: 'ثبّت جدول Tumor Markers و Staging الأورام ومقارنة التهابات المهبل وموانع منع الحمل.' },
+        theory: 'مراجعة سريعة كاملة: Infections, PID, STDs, Contraception, Endoscopy, Oncology (All)',
+        srcNadine: 'Notes of 2023.pdf (ص 15، 18–28، 33)',
+        srcKhaled: 'دياجرامات د. خالد (Infections, Contraception & Oncology)',
+        clinical: 'مراجعة Cases 16–22',
+        mcq: 'حل Dr. Nadine: Final Test 1 + تدريب من كتاب د. فاروق حسيب' },
+      { id: 71, phase: 'w6', date: '2027-02-23', title: 'مراجعة مكثفة 4: تقفيل الـ OSCE والعملي',
+        alert: { type: 'rose', text: 'تقفيل العملي: History taking (خاصة Menstrual history) + Breast & Local Exam + Instruments + عناوين الشباتر الكبيرة.' },
+        theory: 'مراجعة التعريفات والتقسيمات الرئيسية في Fibroid, AUB, PCOS, Amenorrhea, Cancers',
+        srcNadine: 'Notes of 2023.pdf (ص 69–77)',
+        srcKhaled: 'Notes of 2023.pdf (ص 69–77) + محاضرتي الكلية 58 و 59',
+        clinical: 'بروفة كاملة للـ OSCE (History + Exam + Instruments + أهم الحالات)',
+        mcq: 'حل Dr. Nadine: Final Test 2' },
+      { id: 72, phase: 'w6', date: '2027-02-24', title: 'مراجعة مكثفة 5: تقفيل الريتن والبصمجة',
+        alert: { type: 'rose', text: 'ركز على أخطائك في كل البنوك + أسئلة الريتن الـ 12 + أي ملفات بصمجة نزلت لدفعتك.' },
+        theory: 'مراجعة كراسة الأخطاء والنقاط المتكررة فقط',
+        srcNadine: 'مراجعة الأخطاء فقط',
+        srcKhaled: 'مراجعة الأخطاء فقط',
+        clinical: 'مراجعة سريعة للآلات الجراحية',
+        mcq: 'مراجعة كاملة لبنك الريتن + مراجعة سريعة لأهم أسئلة بنك القسم' },
+      { id: 73, phase: 'w6', date: '2027-02-25', title: 'ختام موديول النسا — بالتوفيق يا دكتور! 🎓',
+        alert: { type: 'rose', text: 'عملت مجهود بطولي على مدار 73 يوم! ادخل الامتحان بهدوء وثقة، وربنا يوفقك وتقفل الموديول.' },
+        theory: 'قراءة سريعة جداً للجداول المختصرة بدون توتر',
+        srcNadine: 'نظرة سريعة على Notes of 2023.pdf',
+        srcKhaled: 'نظرة سريعة على دياجرامات د. خالد',
+        clinical: 'تجهيز البالطو والأدوات والبطاقة الجامعية',
+        mcq: 'ختام الموديول بنجاح بإذن الله 🎓✨' },
+    ];
+
+    const WRITTEN_QUESTIONS = [
+      { id: 'w_q1', topic: 'Anatomy (تنبيه المنسق)', text: 'Support of the Uterus (Primary & Secondary supports)' },
+      { id: 'w_q2', topic: 'Anatomy (تنبيه المنسق)', text: 'Blood supply of the Uterus (Arterial, Venous & Lymphatic drainage)' },
+      { id: 'w_q3', topic: 'Anatomy (تنبيه المنسق)', text: 'Pelvic Ureter (Course, Dangerous points of injury, Methods of protection)' },
+      { id: 'w_q4', topic: 'Physiology', text: 'Two cell theory of estrogen synthesis' },
+      { id: 'w_q5', topic: 'Physiology', text: 'Pituitary hormones (Enumerate & actions)' },
+      { id: 'w_q6', topic: 'Menopause', text: 'Define Menopause & enumerate its clinical features' },
+      { id: 'w_q7', topic: 'Menopause', text: 'Enumerate Contraindications of Hormone Replacement Therapy (HRT)' },
+      { id: 'w_q8', topic: 'PCOS', text: 'Definition of PCO (Rotterdam criteria) & Ultrasonographic criteria (Adams criteria)' },
+      { id: 'w_q9', topic: 'Infertility', text: 'Drugs used in ovarian stimulation & properties of optimal stimulation protocol' },
+      { id: 'w_q10', topic: 'Infertility', text: 'Discuss Male factor as a part of Infertility + Types of ART & 2 suitable patients for each' },
+      { id: 'w_q11', topic: 'Dysmenorrhea & PMS', text: 'Definition, types, and treatment of Dysmenorrhea + Enumerate symptoms of PMS' },
+      { id: 'w_q12', topic: 'AUB / DUB', text: 'Short account on Menorrhagia + Types and treatment of Dysfunctional Uterine Bleeding (DUB)' },
+    ];
+
+    const PRINTABLE_FILES = [
+      { id: 'f_nadine_notes', track: 'nadine', name: 'Board Notes 2025 (مذكرة د. نادين الأحدث)', desc: 'النسخة المحدثة 2025 (رابط Google Drive في خريطة المصادر) — تغني عن نسخة 2023' },
+      { id: 'f_mandooh_sum', track: 'khaled', name: 'Summary of Gynecology Dr. Elmandooh 2021.pdf', desc: 'كتاب المندوه المختصر (كافي ومفضل عن الكتاب الكبير)' },
+      { id: 'f_khaled_diag', track: 'khaled', name: 'دياجرامات د.خالد عبد الملك نسا.pdf', desc: 'مجمعة كاملة للتذكر والمراجعة السريعة' },
+      { id: 'f_khaled_misc', track: 'khaled', name: 'Miscellaneous new (gyn).pdf', desc: 'ملف إجباري — يحتوي على SUI و Bartholin الناقصين من الملف المجمع' },
+      { id: 'f_mandooh_abbr', track: 'khaled', name: 'اختصارات المندوه (نسخة أزهر 2021).pdf', desc: 'لفك جميع اختصارات كتاب المندوه بسرعة' },
+      { id: 'f_dept_lec', track: 'both', name: 'محاضرات الكلية مجمعة 2023.pdf', desc: 'مرجع أسئلة الريتن (الأناتومي) ومحاضرات العملي (58 و 59)' },
+      { id: 'f_dept_bank', track: 'both', name: 'Gynecology Lectures bank (Answered & Not answered).pdf', desc: 'الأولوية الأولى في الحل (MCQ + ريتن + Formative & Shock)' },
+      { id: 'f_nadine_mcq', track: 'both', name: 'Examination Hub — موقع د. نادين', desc: '6 اختبارات محدثة (Test Sheet + Key Answer + Video Sol.)' },
+      { id: 'f_farouk_mcq', track: 'both', name: 'Gynaecology MCQs Dr. Farouk haseeb.pdf', desc: 'تدريب إضافي على صياغات أسئلة القسم في أسبوع المراجعة' }
+    ];
+
+    const NADINE_NOTES_2025_URL = 'https://drive.google.com/file/d/1zzHHZFYAtwMIeqpNKo-cG6GvulggKx65/view';
+    const NADINE_SITE_URL = 'https://sites.google.com/kasralainy.edu.eg/nadine-alaa-sherif';
+
+    // Examination Hub reminders at the end of each of the 6 units
+    const EXAM_HUB_DAYS = {
+      31: { unit: 'Endocrinology Hub', desc: 'اختبار وحدة الغدد والعقم (Physiology, Amenorrhea, Puberty/Menopause, PCO, Infertility)' },
+      38: { unit: 'Infection Hub', desc: 'اختبار وحدة العدوى (Lower Genital Tract Infections, Acute & Chronic PID, TB, STDs)' },
+      49: { unit: 'General Gynecology I Hub', desc: 'اختبار النسا العامة 1 (Fibroid, Endometriosis, Adenomyosis, AUB, Dysmenorrhea, PMS)' },
+      51: { unit: 'General Gynecology II Hub', desc: 'اختبار النسا العامة 2 (Contraception, Prolapse, SUI & Fistula)' },
+      58: { unit: 'Oncology Hub', desc: 'اختبار وحدة الأورام (Endometrial, Cervical, Vulval, Benign & Malignant Ovarian Tumors)' },
+      59: { unit: 'Basic Gynecology Hub', desc: 'اختبار الأساسيات والآلات (Anatomy, Embryology & Instruments)' }
+    };
+
+    // -----------------------------------------------------------------------
+    // EXACT VIDEO MAPPING PER DAY (GOLDEN MIX 2026+2025+2022 & DR. NADINE 2024/25)
+    // Tuple format: [title, durationStr, durationSec, youtubeId, badge]
+    // -----------------------------------------------------------------------
+    const DAY_VIDEOS = {
+      3: {
+        nadine: [['21) Basic Gynecology: Anatomy, Embryology & Instruments', '1:24:10', 5050, '9JHBwWZIr2Q', '2024/25']],
+        khaled: []
+      },
+      5: {
+        nadine: [],
+        khaled: [['Miscellaneous (Anomalies, Pruritus, SI, DO, Vulva) — Lec 23', '1:31:05', 5465, 'DKOxfjzJtmA', '2026']]
+      },
+      6: {
+        nadine: [['1) Physiology of Menstrual Cycle', '1:00:44', 3644, 'GpUuZUFqCRo', '2024/25']],
+        khaled: [['Endocrine (Physiology & Menopause) — Lec 43', '59:52', 3592, '9vbV9tw5ChA', '2025']]
+      },
+      7: {
+        nadine: [],
+        khaled: [['Endocrine (Physiology of Menstruation & Dysmenorrhea) — Lec 44', '1:19:58', 4798, 'D_qwzjY182s', '2025']]
+      },
+      8: {
+        nadine: [['3) Puberty & Menopause', '55:38', 3338, '9B07eTJCAt8', '2024/25']],
+        khaled: []
+      },
+      10: {
+        nadine: [['2) Amenorrhoea', '1:04:55', 3895, 'o8Z5_f7WpbU', '2024/25']],
+        khaled: [['Endocrine (Amenorrhea) Part 1 — Lec 37', '1:34:49', 5689, 'Ls1MOEhaNjQ', '2025']]
+      },
+      12: {
+        nadine: [],
+        khaled: [['Endocrine (Amenorrhea) Part 2 — Lec 38', '1:39:34', 5974, '0EsaaMdAwHA', '2025']]
+      },
+      13: {
+        nadine: [['OSCE sheet 29/12/2024 (د. نادين — مهم جداً للعملي)', '1:14:19', 4459, '_PasO_AZ0C4', 'OSCE']],
+        khaled: [['OSCE sheet 29/12/2024 (د. نادين — مهم جداً للعملي)', '1:14:19', 4459, '_PasO_AZ0C4', 'OSCE']]
+      },
+      20: {
+        nadine: [['4) Anovulation & PCO', '1:02:04', 3724, '_FO98Idanis', '2024/25']],
+        khaled: []
+      },
+      26: {
+        nadine: [['5) Infertility', '1:08:53', 4133, 'E1CH8wFpMAg', '2024/25']],
+        khaled: [['Endocrine (Infertility Part 1) — Lec 39', '1:29:03', 5343, 'Kv2EObykpPU', '2025']]
+      },
+      27: {
+        nadine: [],
+        khaled: [['Endocrine (Infertility Part 2) — Lec 40', '1:27:31', 5251, 'vgtZxrIs51I', '2025']]
+      },
+      28: {
+        nadine: [],
+        khaled: [['Endocrine (Infertility Part 3) — Lec 41', '1:17:47', 4667, 'Aw9Z6BiPFDg', '2025']]
+      },
+      29: {
+        nadine: [['8) AUB, Dysmenorrhea & PMS', '1:12:42', 4362, 'vsSKe-j234Y', '2024/25']],
+        khaled: []
+      },
+      30: {
+        nadine: [],
+        khaled: [['Endocrinology (DUB) — Lec 42', '1:08:18', 4098, 'lHKKtS8iVw8', '2025']]
+      },
+      33: {
+        nadine: [['10) Pelvic Organ Prolapse', '1:18:35', 4715, 'f4J6UWm5kh4', '2024/25']],
+        khaled: [['General (Prolapse) Part 1', '1:17:41', 4661, 'Fo1H-G4H0U0', '2026']]
+      },
+      34: {
+        nadine: [],
+        khaled: [['General (Prolapse) Part 2, RVF & Fistula Part 1', '1:17:55', 4675, 'eJW4WFandyA', '2026']]
+      },
+      35: {
+        nadine: [['11) Urinary Incontinence & Genitourinary Fistulas', '1:16:30', 4590, 'PR3p8vKp4ek', '2024/25']],
+        khaled: [['Miscellaneous (Anomalies, Pruritus, SI, DO, Vulva) — Lec 23', '1:31:05', 5465, 'DKOxfjzJtmA', '2026']]
+      },
+      36: {
+        nadine: [],
+        khaled: [
+          ['General Fistula Part 2', '1:13:51', 4431, 'Uk4iqEtqmD4', '2026'],
+          ['General Fistula Part 3', '16:47', 1007, 'l_OODHx2ZP0', '2026']
+        ]
+      },
+      37: {
+        nadine: [['18) Lower Genital Tract Infection', '56:39', 3399, 'CA4sGNf4ubE', '2024/25']],
+        khaled: [['Genital Infections (Vulvovaginitis) — Lec 11', '1:25:18', 5118, 'z2dglPe9wuw', '2025']]
+      },
+      38: {
+        nadine: [
+          ['19) Acute & Chronic PID, TB', '1:21:20', 4880, '6hlULoAZNEk', '2024/25'],
+          ['20) STDs', '46:41', 2801, 'lQ_rmZ-497E', '2024/25']
+        ],
+        khaled: [
+          ['Genital Infections (Cervicitis & Acute PID) — Lec 12', '1:31:56', 5516, 'e-EaYITTH4U', '2025'],
+          ['Genital Infections (Comp of PID, Chronic PID, Gonorrhea, Chlamydia, Syphilis) — Lec 13', '1:16:08', 4568, 's-HEZ_2faE4', '2025'],
+          ['Genital Infections (TB, Chancroid, GI, LGV, AIDS, HPV, HSV) — Lec 14', '1:23:28', 5008, 'R998B-5kSYw', '2025']
+        ]
+      },
+      40: {
+        nadine: [['OSCE sheet 29/12/2024 (مراجعة العملي — د. نادين)', '1:14:19', 4459, '_PasO_AZ0C4', 'OSCE']],
+        khaled: [['OSCE sheet 29/12/2024 (مراجعة العملي — د. نادين)', '1:14:19', 4459, '_PasO_AZ0C4', 'OSCE']]
+      },
+      47: {
+        nadine: [['6) Fibroid', '1:07:05', 4025, 'Np3-1PtWjvA', '2024/25']],
+        khaled: [
+          ['General (Leiomyoma) Part 1', '1:22:57', 4977, 'Tm35GfiFntU', '2026'],
+          ['General (Leiomyoma) Part 2', '1:26:05', 5165, '2HpneZWKrpI', '2026']
+        ]
+      },
+      48: {
+        nadine: [],
+        khaled: [['General (Leiomyoma) Part 3 & Endometriosis Part 1', '1:18:51', 4731, '50KTn8Vzvfs', '2026']]
+      },
+      49: {
+        nadine: [['7) Endometriosis & Adenomyosis', '1:02:06', 3726, 'aKVGhrSBH-A', '2024/25']],
+        khaled: [['General (Endometriosis) Part 2', '1:27:08', 5228, '5Z4qc1f8LCk', '2026']]
+      },
+      51: {
+        nadine: [['9) Contraception', '1:31:23', 5483, 'kAT00bi1L3M', '2024/25']],
+        khaled: [
+          ['Contraception (Part 1)', '46:13', 2773, 'QNDbyq14j5s', '2022'],
+          ['Contraception (Part 2)', '42:18', 2538, 'mDTtUfXQo1M', '2022'],
+          ['Contraception (Part 3)', '30:00', 1800, 'B1jMiWwk5f8', '2022'],
+          ['Contraception (Part 4)', '34:53', 2093, '8n1sMXN4QlY', '2022']
+        ]
+      },
+      52: {
+        nadine: [
+          ['14) Vulval Cancer', '58:47', 3527, 'UW1vRKmLVuc', '2024/25'],
+          ['17) Functioning Ovarian Cysts, FGM, Hirsutism, Hyperprolactinemia', '55:52', 3352, 'mjq_W7IrOC0', '2024/25']
+        ],
+        khaled: [
+          ['Oncology: Scheme (Part 1)', '30:00', 1800, 'A0XiGLE1IkE', '2022'],
+          ['Oncology: Scheme (Part 2)', '44:37', 2677, 'WCmA7J1jALc', '2022'],
+          ['Oncology: Ovarian Swellings & Cancer Vulva', '35:18', 2118, 'jsjfJrXMa7w', '2022']
+        ]
+      },
+      54: {
+        nadine: [['13) CIN and Cervical Cancer', '1:13:58', 4438, 't_HpD2uz7hE', '2024/25']],
+        khaled: [
+          ['Oncology: Anatomy of Cervix', '15:57', 957, 'pj6i6NuW7x4', '2022'],
+          ['Oncology: Cancer Cervix (Part 1)', '30:00', 1800, 'yt_bEolJpXw', '2022'],
+          ['Oncology: Cancer Cervix (Part 2)', '19:49', 1189, 'vY-80KtbKfE', '2022'],
+          ['Oncology: Cancer Cervix (Part 3)', '28:22', 1702, 'YWCzLi_IRbY', '2022'],
+          ['Oncology: Cancer Cervix (Part 4)', '30:00', 1800, 'R-ljhEwFXlU', '2022'],
+          ['Oncology: Cancer Cervix (Part 5)', '34:54', 2094, 'phoNdO_kQdQ', '2022'],
+          ['Oncology: Cervical Cancer (محاضرة مجمعة بديلة)', '1:35:44', 5744, 'QF6wkQYQlq4', '2022']
+        ]
+      },
+      55: {
+        nadine: [['12) Endometrial Hyperplasia & Carcinoma', '1:17:11', 4631, 'OA5Jn7i_UUs', '2024/25']],
+        khaled: [
+          ['Oncology: Anatomy of Uterus & Cancer Endometrium (Part 1)', '30:00', 1800, 'opcj5JiLhsQ', '2022'],
+          ['Oncology: Cancer Endometrium (Part 2)', '51:40', 3100, 'mYiBduqsnQ4', '2022']
+        ]
+      },
+      56: {
+        nadine: [['15) Benign Ovarian Tumors', '1:08:45', 4125, 'UqnOIyCeEWs', '2024/25']],
+        khaled: [
+          ['Oncology: Anatomy & Embryology of Ovary & Cancer Ovary (Part 1)', '39:43', 2383, '3psDrFr1W3U', '2022'],
+          ['Oncology: Cancer Ovary (Part 2)', '30:00', 1800, 'X6_nJIa8Si4', '2022'],
+          ['Oncology: Cancer Ovary (Part 3)', '21:09', 1269, 'av_50AE0Xm0', '2022']
+        ]
+      },
+      57: {
+        nadine: [['16) Malignant Ovarian Tumors', '1:07:30', 4050, 'gvFHKYzfQeY', '2024/25']],
+        khaled: [
+          ['Oncology: Cancer Ovary (Part 4)', '30:00', 1800, 'OlE3HVIKjdQ', '2022'],
+          ['Oncology: Cancer Ovary (Part 5)', '15:37', 937, 'LlZb48RGGK4', '2022'],
+          ['Oncology: Cancer Ovary (Part 6)', '44:07', 2647, 'XjzUw0SyDvo', '2022'],
+          ['Oncology: Cancer Ovary (Part 7)', '30:00', 1800, 'aliq5KUe3yg', '2022'],
+          ['Oncology: Choriocarcinoma', '21:25', 1285, 'WzEQYQX5CVk', '2022']
+        ]
+      },
+      59: {
+        nadine: [['21) Basic Gynecology: Instruments — د. نادين', '1:24:10', 5050, '9JHBwWZIr2Q', 'OSCE']],
+        khaled: [['21) Basic Gynecology: Instruments — د. نادين (للآلات)', '1:24:10', 5050, '9JHBwWZIr2Q', 'OSCE']]
+      },
+      71: {
+        nadine: [
+          ['OSCE sheet 29/12/2024 (تقفيل الـ OSCE — د. نادين)', '1:14:19', 4459, '_PasO_AZ0C4', 'OSCE'],
+          ['21) Basic Gynecology: Instruments — د. نادين', '1:24:10', 5050, '9JHBwWZIr2Q', 'OSCE']
+        ],
+        khaled: [
+          ['OSCE sheet 29/12/2024 (تقفيل الـ OSCE — د. نادين)', '1:14:19', 4459, '_PasO_AZ0C4', 'OSCE'],
+          ['21) Basic Gynecology: Instruments — د. نادين (للآلات)', '1:24:10', 5050, '9JHBwWZIr2Q', 'OSCE']
+        ]
+      }
+    };
+
+    function formatMinsLabel(sec) {
+      const totalMins = Math.round(sec / 60);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      if (h > 0 && m > 0) return `${h}س ${m}د`;
+      if (h > 0) return `${h}س`;
+      return `${m}د`;
+    }
+
+    // -----------------------------------------------------------------------
+    // STATE MANAGEMENT (localStorage)
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'gyna_groupB_2027_v3';
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      track: 'nadine',
+      examDate: '2027-02-20',
+      activeTab: 'today',
+      currentDayId: 1,
+      tasks: {},
+      notes: {},
+      written: {},
+      files: {},
+      watchedVideos: {},
+      srChecks: {},
+      errorLog: [],
+      studyMins: { date: new Date().toISOString().slice(0, 10), today: 0, total: 0 }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (!merged.studyMins || merged.studyMins.date !== todayStr) {
+          merged.studyMins = { date: todayStr, today: 0, total: merged.studyMins?.total || 0 };
+        }
+        return merged;
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // THEME & TABS
+    // -----------------------------------------------------------------------
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-tealmed-600 text-white shadow-sm'
+          : 'tab-btn px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      });
+
+      if (tabId === 'tally') renderTallyBoard();
+      if (tabId === 'today') renderFocusedDay();
+      if (tabId === 'errors') renderErrorLog();
+    }
+
+    // -----------------------------------------------------------------------
+    // DUAL COUNTDOWN
+    // -----------------------------------------------------------------------
+    function updateCountdowns() {
+      const now = Date.now();
+      const collegeMs = new Date('2027-01-02T08:00:00+02:00').getTime();
+      const examMs = new Date(`${state.examDate}T09:00:00+02:00`).getTime();
+
+      setCD('cd1', collegeMs - now);
+      setCD('cd2', examMs - now);
+
+      const dObj = new Date(`${state.examDate}T00:00:00`);
+      document.getElementById('exam-date-badge').textContent = dObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function setCD(prefix, diff) {
+      if (diff <= 0) {
+        document.getElementById(`${prefix}-d`).textContent = '0';
+        document.getElementById(`${prefix}-h`).textContent = '00';
+        document.getElementById(`${prefix}-m`).textContent = '00';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      document.getElementById(`${prefix}-d`).textContent = d;
+      document.getElementById(`${prefix}-h`).textContent = String(h).padStart(2, '0');
+      document.getElementById(`${prefix}-m`).textContent = String(m).padStart(2, '0');
+    }
+
+    function openExamDateModal() {
+      document.getElementById('exam-date-input').value = state.examDate;
+      const m = document.getElementById('modal-exam-date');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function saveExamDate() {
+      const val = document.getElementById('exam-date-input').value;
+      if (val) {
+        state.examDate = val;
+        saveState();
+        updateCountdowns();
+        showToast('تم تحديث تاريخ الامتحان ✅');
+      }
+      closeModal('modal-exam-date');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    // -----------------------------------------------------------------------
+    // PROGRESS & HELPER STATS
+    // -----------------------------------------------------------------------
+    function isDayComplete(id) {
+      return !!(state.tasks[`${id}_theory`] && state.tasks[`${id}_clinical`] && state.tasks[`${id}_mcq`]);
+    }
+    function isDayPartial(id) {
+      const c = (state.tasks[`${id}_theory`] ? 1 : 0) + (state.tasks[`${id}_clinical`] ? 1 : 0) + (state.tasks[`${id}_mcq`] ? 1 : 0);
+      return c > 0 && c < 3;
+    }
+    function getCompletedDaysCount() {
+      return SCHEDULE_DATA.filter(d => isDayComplete(d.id)).length;
+    }
+    function getCompletedTasksCount() {
+      let c = 0;
+      SCHEDULE_DATA.forEach(d => {
+        if (state.tasks[`${d.id}_theory`]) c++;
+        if (state.tasks[`${d.id}_clinical`]) c++;
+        if (state.tasks[`${d.id}_mcq`]) c++;
+      });
+      return c;
+    }
+    function getStreakCount() {
+      let max = 0, cur = 0;
+      for (const d of SCHEDULE_DATA) {
+        if (isDayComplete(d.id)) { cur++; if (cur > max) max = cur; }
+        else cur = 0;
+      }
+      return max;
+    }
+
+    function updateDashboardStrip() {
+      const totalTasks = SCHEDULE_DATA.length * 3;
+      const doneTasks = getCompletedTasksCount();
+      const pct = Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById('dash-days-done').textContent = `${getCompletedDaysCount()}/${SCHEDULE_DATA.length}`;
+      document.getElementById('dash-streak').textContent = getStreakCount();
+      document.getElementById('dash-pct').textContent = `${pct}%`;
+      document.getElementById('dash-bar').style.width = `${pct}%`;
+    }
+
+    // -----------------------------------------------------------------------
+    // FOCUSED DAY-BY-DAY VIEW (TAB 1)
+    // -----------------------------------------------------------------------
+    function navigateDay(delta) {
+      const next = state.currentDayId + delta;
+      if (next >= 1 && next <= SCHEDULE_DATA.length) {
+        state.currentDayId = next;
+        saveState();
+        renderFocusedDay();
+      }
+    }
+
+    function goToDay(dayId) {
+      state.currentDayId = dayId;
+      saveState();
+      if (state.activeTab !== 'today') switchTab('today');
+      else renderFocusedDay();
+    }
+
+    function selectPhaseFromDropdown(phaseId) {
+      const firstDay = SCHEDULE_DATA.find(d => d.phase === phaseId);
+      if (firstDay) {
+        state.currentDayId = firstDay.id;
+        saveState();
+        renderFocusedDay();
+      }
+    }
+
+    function jumpToActiveDay() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const exactToday = SCHEDULE_DATA.find(d => d.date === todayStr);
+      if (exactToday) {
+        goToDay(exactToday.id);
+        showToast(`تم الانتقال لليوم الحالي (${formatArDate(exactToday.date)}) 🎯`);
+        return;
+      }
+      const nextUnfinished = SCHEDULE_DATA.find(d => !isDayComplete(d.id)) || SCHEDULE_DATA[0];
+      goToDay(nextUnfinished.id);
+      showToast(`تم الانتقال لليوم ${nextUnfinished.id} 🎯`);
+    }
+
+    function renderFocusedDay() {
+      const day = SCHEDULE_DATA.find(d => d.id === state.currentDayId) || SCHEDULE_DATA[0];
+      const meta = PHASE_META[day.phase];
+      document.getElementById('phase-select').value = day.phase;
+      document.getElementById('btn-prev-day').disabled = day.id <= 1;
+      document.getElementById('btn-next-day').disabled = day.id >= SCHEDULE_DATA.length;
+
+      // Render quick day pills for current phase
+      const pillsEl = document.getElementById('week-day-pills');
+      pillsEl.innerHTML = '';
+      SCHEDULE_DATA.filter(d => d.phase === day.phase).forEach(d => {
+        const isCurrent = d.id === day.id;
+        const done = isDayComplete(d.id);
+        const partial = isDayPartial(d.id);
+        const btn = document.createElement('button');
+        btn.onclick = () => goToDay(d.id);
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1 border ${
+          isCurrent
+            ? 'bg-slate-900 dark:bg-tealmed-600 text-white border-slate-900 dark:border-tealmed-600 shadow-sm'
+            : done
+            ? 'bg-tealmed-50 dark:bg-tealmed-900/30 text-tealmed-700 dark:text-tealmed-300 border-tealmed-200 dark:border-tealmed-800'
+            : partial
+            ? 'bg-ambermed-50 dark:bg-ambermed-600/15 text-ambermed-700 dark:text-amber-300 border-ambermed-200 dark:border-ambermed-700'
+            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+        }`;
+        btn.innerHTML = `<span class="font-en">${d.id}</span> ${done ? '✓' : ''}`;
+        pillsEl.appendChild(btn);
+      });
+
+      const done = isDayComplete(day.id);
+      const tDone = !!state.tasks[`${day.id}_theory`];
+      const cDone = !!state.tasks[`${day.id}_clinical`];
+      const mDone = !!state.tasks[`${day.id}_mcq`];
+      const noteVal = state.notes[day.id] || '';
+      const trackSource = state.track === 'nadine'
+        ? day.srcNadine.replace(/Notes of 2023\.pdf/g, 'Board Notes 2025')
+        : day.srcKhaled;
+      const trackLabel = state.track === 'nadine' ? 'مصدرك (مسار د. نادين)' : 'مصدرك (مسار د. خالد + المندوه)';
+      const quickNotesBtn = state.track === 'nadine' && !trackSource.includes('راحة')
+        ? `<div class="mt-2 flex items-center gap-1.5 flex-wrap">
+             <a href="${NADINE_NOTES_2025_URL}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-tealmed-600 hover:bg-tealmed-700 text-white text-[11px] font-bold transition">📄 افتح Board Notes 2025 ↗</a>
+             <button type="button" onclick="event.stopPropagation(); copyUrl('${NADINE_NOTES_2025_URL}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">📋 نسخ الرابط</button>
+           </div>`
+        : '';
+
+      // Spaced Repetition (10 mins) Card
+      const [yNum, mNum, dNum] = day.date.split('-').map(Number);
+      const isFriday = new Date(yNum, mNum - 1, dNum).getDay() === 5;
+      let prevStudyDay = null;
+      for (let i = day.id - 2; i >= 0; i--) {
+        if (SCHEDULE_DATA[i] && !SCHEDULE_DATA[i].theory.includes('راحة تامة')) {
+          prevStudyDay = SCHEDULE_DATA[i];
+          break;
+        }
+      }
+      const weekAgoDay = day.id > 7 ? SCHEDULE_DATA[day.id - 8] : null;
+      const srPrevChecked = !!(state.srChecks && state.srChecks[`${day.id}_prev`]);
+      const srWeekChecked = !!(state.srChecks && state.srChecks[`${day.id}_week`]);
+      const pendingErrorsCount = (state.errorLog || []).filter(e => !e.mastered).length;
+
+      let srItemsHTML = '';
+      if (prevStudyDay) {
+        srItemsHTML += `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
+            srPrevChecked
+              ? 'bg-tealmed-50/50 dark:bg-tealmed-900/20 border-tealmed-200 dark:border-tealmed-800'
+              : 'bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-700/80'
+          }">
+            <input type="checkbox" ${srPrevChecked ? 'checked' : ''} onchange="toggleSR(${day.id}, 'prev')" class="mt-0.5 w-4 h-4 rounded accent-tealmed-600 shrink-0" />
+            <div class="text-xs leading-relaxed flex-1">
+              <span class="font-extrabold text-tealmed-700 dark:text-tealmed-300">مراجعة إمبارح (اليوم ${prevStudyDay.id}):</span>
+              <span class="${srPrevChecked ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}"> ${prevStudyDay.title} — راجع أهم 3 نقاط (Active Recall)</span>
+            </div>
+          </label>`;
+      }
+      if (weekAgoDay && !weekAgoDay.theory.includes('راحة تامة')) {
+        srItemsHTML += `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
+            srWeekChecked
+              ? 'bg-tealmed-50/50 dark:bg-tealmed-900/20 border-tealmed-200 dark:border-tealmed-800'
+              : 'bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-700/80'
+          }">
+            <input type="checkbox" ${srWeekChecked ? 'checked' : ''} onchange="toggleSR(${day.id}, 'week')" class="mt-0.5 w-4 h-4 rounded accent-tealmed-600 shrink-0" />
+            <div class="text-xs leading-relaxed flex-1">
+              <span class="font-extrabold text-indigo-700 dark:text-indigo-300">مراجعة الأسبوع الماضي (اليوم ${weekAgoDay.id}):</span>
+              <span class="${srWeekChecked ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}"> ${weekAgoDay.title} — سمّع العناوين والـ Cut-offs</span>
+            </div>
+          </label>`;
+      }
+
+      const fridayBannerHTML = isFriday
+        ? `<div class="p-2.5 rounded-xl bg-ambermed-50 dark:bg-ambermed-600/15 border border-ambermed-200 dark:border-ambermed-600/40 text-xs font-bold text-ambermed-900 dark:text-amber-200">
+             📌 <strong>مراجعة نهاية الأسبوع (الجمعة):</strong> خصص 30–45 دقيقة لتسميع أسئلة الريتن وقائمة غلطات الأسبوع!
+           </div>`
+        : '';
+
+      const srHTML = (srItemsHTML || fridayBannerHTML) ? `
+        <div class="p-4 rounded-2xl bg-gradient-to-l from-tealmed-50/70 to-indigo-50/60 dark:from-tealmed-950/30 dark:to-indigo-950/30 border border-tealmed-200/80 dark:border-tealmed-800/60 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <span>🔄</span> المراجعة المتباعدة (Spaced Repetition — 10 دقايق)
+            </div>
+            <button type="button" onclick="switchTab('errors')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition">
+              🧠 قائمة الغلطات (${pendingErrorsCount})
+            </button>
+          </div>
+          ${fridayBannerHTML}
+          <div class="space-y-2">${srItemsHTML}</div>
+        </div>
+      ` : '';
+
+      // Examination Hub card on end-of-unit days
+      const hubInfo = EXAM_HUB_DAYS[day.id];
+      const examHubHTML = hubInfo ? `
+        <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-extrabold text-indigo-800 dark:text-indigo-200 flex items-center gap-1.5">
+              <span>🧪</span> تقييم نهاية الوحدة: <span class="font-en">${hubInfo.unit}</span> (موقع د. نادين)
+            </div>
+            <div class="flex items-center gap-1.5">
+              <a href="${NADINE_SITE_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">🌐 افتح Examination Hub ↗</a>
+              <button type="button" onclick="copyUrl('${NADINE_SITE_URL}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition">📋</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 dark:text-slate-300">${hubInfo.desc}</p>
+          <div class="text-[11px] font-bold text-indigo-900 dark:text-indigo-200 bg-white/80 dark:bg-slate-900/60 px-3 py-2 rounded-xl border border-indigo-100 dark:border-indigo-900/60">
+            💡 <strong>القاعدة الذهبية لتوفير وقتك:</strong> حِل <span class="font-en">Test Sheet</span> أولاً ← صحّح من <span class="font-en">Key Answer</span> ← افتح <span class="font-en">Video Sol.</span> للأسئلة اللي غلطت فيها فقط!
+          </div>
+        </div>
+      ` : '';
+
+      // Build Today's Videos HTML based on active track
+      const dayVids = (DAY_VIDEOS[day.id] && DAY_VIDEOS[day.id][state.track]) || [];
+      let videosHTML = '';
+      if (dayVids.length > 0) {
+        const totalSec = dayVids.reduce((acc, v) => acc + v[2], 0);
+        const dur1x = formatMinsLabel(totalSec);
+        const dur15x = formatMinsLabel(totalSec / 1.5);
+        const watchedCount = dayVids.filter(v => !!(state.watchedVideos && state.watchedVideos[v[3]])).length;
+
+        const itemsHTML = dayVids.map(v => {
+          const [vTitle, vDur, , vId, vBadge] = v;
+          const vUrl = `https://www.youtube.com/watch?v=${vId}`;
+          const isWatched = !!(state.watchedVideos && state.watchedVideos[vId]);
+          const badgeColors = {
+            '2026': 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300',
+            '2025': 'bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300',
+            '2022': 'bg-ambermed-100 dark:bg-ambermed-600/25 text-ambermed-700 dark:text-amber-300',
+            'OSCE': 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300',
+            '2024/25': 'bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300'
+          };
+          const badgeHTML = vBadge
+            ? `<span class="font-en text-[10px] font-extrabold px-1.5 py-0.5 rounded ${badgeColors[vBadge] || 'bg-slate-200 text-slate-700'}">${vBadge}</span>`
+            : '';
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition ${
+              isWatched
+                ? 'bg-tealmed-50/50 dark:bg-tealmed-900/20 border-tealmed-200 dark:border-tealmed-800'
+                : 'bg-white dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-700/80'
+            }">
+              <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+                <input type="checkbox" ${isWatched ? 'checked' : ''} onchange="toggleVideoWatched('${vId}')" class="w-4 h-4 rounded accent-tealmed-600 shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="font-en text-xs sm:text-sm font-bold truncate ${isWatched ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}" title="${vTitle}">${vTitle}</div>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="font-en text-[11px] text-slate-500 dark:text-slate-400">⏱️ ${vDur}</span>
+                    ${badgeHTML}
+                  </div>
+                </div>
+              </label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="${vUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">
+                  ▶️ شاهد
+                </a>
+                <button type="button" onclick="copyUrl('${vUrl}')" title="نسخ رابط الفيديو" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">
+                  📋
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        videosHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <span>🎬</span> فيديوهات السماع لليوم (${watchedCount}/${dayVids.length})
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">1x: ${dur1x}</span>
+                <span class="px-2 py-0.5 rounded-md bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300">1.5x: ${dur15x}</span>
+              </div>
+            </div>
+            <div class="space-y-2">${itemsHTML}</div>
+          </div>
+        `;
+      }
+
+      // Alert styling
+      let alertHTML = '';
+      if (day.alert) {
+        const styles = {
+          red: 'bg-red-50 dark:bg-red-950/35 border-red-200 dark:border-red-900/60 text-red-800 dark:text-red-200',
+          rose: 'bg-rose-50 dark:bg-rose-950/35 border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200',
+          amber: 'bg-ambermed-50 dark:bg-ambermed-600/15 border-ambermed-200 dark:border-ambermed-600/40 text-ambermed-900 dark:text-amber-200',
+          purple: 'bg-indigo-50 dark:bg-indigo-950/35 border-indigo-200 dark:border-indigo-900/60 text-indigo-900 dark:text-indigo-200',
+          blue: 'bg-sky-50 dark:bg-sky-950/35 border-sky-200 dark:border-sky-900/60 text-sky-900 dark:text-sky-200'
+        };
+        const icons = { red: '🚨', rose: '🎯', amber: '⚠️', purple: '🟣', blue: '💡' };
+        alertHTML = `
+          <div class="p-4 rounded-2xl border ${styles[day.alert.type] || styles.blue} flex items-start gap-3">
+            <span class="text-lg shrink-0 mt-0.5">${icons[day.alert.type] || '💡'}</span>
+            <div class="text-xs sm:text-sm leading-relaxed">
+              <div class="font-extrabold mb-0.5">تنبيه وملاحظة اليوم:</div>
+              <div>${day.alert.text}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const container = document.getElementById('single-day-container');
+      container.innerHTML = `
+        <!-- Day Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-en text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-slate-700 text-white">اليوم ${day.id} من ${SCHEDULE_DATA.length}</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${formatArDate(day.date)}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${meta.badge}">${meta.label} (${meta.time})</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">${day.title}</h2>
+          </div>
+
+          <button onclick="toggleFullDay(${day.id})" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition shadow-sm ${
+            done
+              ? 'bg-tealmed-600 text-white hover:bg-tealmed-700'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-tealmed-600 hover:text-white'
+          }">
+            ${done ? '✓ تم إتمام اليوم' : 'إتمام اليوم'}
+          </button>
+        </div>
+
+        <!-- Day-Specific Alert -->
+        ${alertHTML}
+
+        <!-- Spaced Repetition (10 mins) Card -->
+        ${srHTML}
+
+        <!-- Examination Hub Card (On End-of-Unit Days) -->
+        ${examHubHTML}
+
+        <!-- Today's Assigned Videos (Track-Aware) -->
+        ${videosHTML}
+
+        <!-- 3 Clear Task Cards -->
+        <div class="space-y-3.5">
+          <!-- Task 1: Theory -->
+          <label class="block p-4 rounded-2xl border-2 cursor-pointer transition ${
+            tDone
+              ? 'bg-tealmed-50/40 dark:bg-tealmed-900/15 border-tealmed-300 dark:border-tealmed-800'
+              : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 hover:border-tealmed-400'
+          }">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" ${tDone ? 'checked' : ''} onchange="toggleTask(${day.id}, 'theory')" class="mt-1 w-5 h-5 rounded accent-tealmed-600 shrink-0" />
+              <div class="flex-1 space-y-1.5">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-tealmed-100 dark:bg-tealmed-900/50 text-tealmed-700 dark:text-tealmed-300">1. النظري (Theory)</span>
+                <p class="text-sm sm:text-base font-bold leading-relaxed ${tDone ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${day.theory}</p>
+                <div class="text-xs text-tealmed-700 dark:text-tealmed-400 bg-white/80 dark:bg-slate-900/60 px-3 py-1.5 rounded-xl border border-tealmed-100 dark:border-tealmed-900/40 inline-block">
+                  <strong>📖 ${trackLabel}:</strong> <span class="font-en">${trackSource}</span>
+                </div>
+                ${quickNotesBtn}
+              </div>
+            </div>
+          </label>
+
+          <!-- Task 2: Clinical / OSCE -->
+          <label class="block p-4 rounded-2xl border-2 cursor-pointer transition ${
+            cDone
+              ? 'bg-indigo-50/40 dark:bg-indigo-900/15 border-indigo-300 dark:border-indigo-800'
+              : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-400'
+          }">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" ${cDone ? 'checked' : ''} onchange="toggleTask(${day.id}, 'clinical')" class="mt-1 w-5 h-5 rounded accent-indigo-600 shrink-0" />
+              <div class="flex-1 space-y-1.5">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">2. العملي والكلينيكال (Clinical / OSCE)</span>
+                <p class="text-sm sm:text-base font-bold leading-relaxed ${cDone ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${day.clinical}</p>
+              </div>
+            </div>
+          </label>
+
+          <!-- Task 3: MCQ & Written -->
+          <label class="block p-4 rounded-2xl border-2 cursor-pointer transition ${
+            mDone
+              ? 'bg-ambermed-50/50 dark:bg-ambermed-600/15 border-ambermed-300 dark:border-ambermed-700'
+              : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 hover:border-ambermed-400'
+          }">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" ${mDone ? 'checked' : ''} onchange="toggleTask(${day.id}, 'mcq')" class="mt-1 w-5 h-5 rounded accent-ambermed-600 shrink-0" />
+              <div class="flex-1 space-y-1.5">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-ambermed-100 dark:bg-ambermed-600/25 text-ambermed-700 dark:text-amber-300">3. الحل والريتن (MCQs & Written)</span>
+                <p class="text-sm sm:text-base font-bold leading-relaxed ${mDone ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${day.mcq}</p>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Personal Daily Notes -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <label class="text-xs font-extrabold text-slate-600 dark:text-slate-300 block">📝 ملاحظاتك الخاصة لليوم (تُحفظ تلقائياً):</label>
+          <textarea oninput="saveNote(${day.id}, this.value)" rows="3" placeholder="اكتب أي سؤال واقف معاك، أو ملاحظة قالها الدكتور في المدرج أو الراوند..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-tealmed-500 resize-none">${noteVal}</textarea>
+        </div>
+
+        <!-- Quick Add to Error Log (Active Recall) -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">⚡ إضافة سريعة لقائمة الغلطات (Error Log)</span>
+            <span class="font-en text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${guessUnitFromDay(day)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="quick-err-q" placeholder="السؤال / النقطة اللي غلطت فيها أو نسيتها..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <input type="text" id="quick-err-a" placeholder="الإجابة الصحيحة / الرقم / الـ Cut-off..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-tealmed-500" />
+          </div>
+          <button type="button" onclick="quickAddError(${day.id})" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm">
+            + أضف لقائمة الغلطات
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleTask(dayId, type) {
+      const wasComplete = isDayComplete(dayId);
+      state.tasks[`${dayId}_${type}`] = !state.tasks[`${dayId}_${type}`];
+      saveState();
+      updateDashboardStrip();
+      renderFocusedDay();
+
+      if (!wasComplete && isDayComplete(dayId)) {
+        const count = getCompletedDaysCount();
+        fireConfetti(count % 5 === 0 ? 75 : 30);
+        showToast(count % 5 === 0
+          ? `🔥 مبروك! قفلت حزمة Tally جديدة (${count} أيام مكتملة)!`
+          : `عاش يا دكتور! تم إنجاز اليوم ${dayId} وإضافته للـ Tally Marks 🎉`);
+      }
+    }
+
+    function toggleFullDay(dayId) {
+      const nextVal = !isDayComplete(dayId);
+      state.tasks[`${dayId}_theory`] = nextVal;
+      state.tasks[`${dayId}_clinical`] = nextVal;
+      state.tasks[`${dayId}_mcq`] = nextVal;
+      saveState();
+      updateDashboardStrip();
+      renderFocusedDay();
+
+      if (nextVal) {
+        const count = getCompletedDaysCount();
+        fireConfetti(count % 5 === 0 ? 75 : 30);
+        showToast(count % 5 === 0
+          ? `🔥 مبروك! قفلت حزمة Tally جديدة (${count} أيام مكتملة)!`
+          : `تم إنجاز اليوم ${dayId} بالكامل 🎉`);
+      }
+    }
+
+    function saveNote(dayId, val) {
+      state.notes[dayId] = val;
+      saveState();
+    }
+
+    function toggleVideoWatched(videoId) {
+      if (!state.watchedVideos) state.watchedVideos = {};
+      state.watchedVideos[videoId] = !state.watchedVideos[videoId];
+      saveState();
+      renderFocusedDay();
+    }
+
+    function toggleSR(dayId, key) {
+      if (!state.srChecks) state.srChecks = {};
+      state.srChecks[`${dayId}_${key}`] = !state.srChecks[`${dayId}_${key}`];
+      saveState();
+      renderFocusedDay();
+    }
+
+    // -----------------------------------------------------------------------
+    // ERROR LOG & ACTIVE RECALL FLASHCARDS (TAB 3)
+    // -----------------------------------------------------------------------
+    function guessUnitFromDay(day) {
+      const txt = `${day.title} ${day.theory}`.toLowerCase();
+      if (txt.includes('oncology') || txt.includes('cancer') || txt.includes('carcinoma') || txt.includes('ovarian') || txt.includes('cin') || txt.includes('vulval')) return 'Oncology';
+      if (txt.includes('contraception') || txt.includes('iucd')) return 'Contraception';
+      if (txt.includes('infection') || txt.includes('pid') || txt.includes('std') || txt.includes('leucorrhea') || txt.includes('vulvovaginitis')) return 'Infections';
+      if (txt.includes('prolapse') || txt.includes('incontinence') || txt.includes('fistula') || txt.includes('sui')) return 'Urogynecology';
+      if (txt.includes('fibroid') || txt.includes('endometriosis') || txt.includes('adenomyosis') || txt.includes('aub') || txt.includes('dysmenorrhea')) return 'General Gyn';
+      if (txt.includes('anatomy') || txt.includes('embryology') || txt.includes('mullerian')) return 'Basic & Anatomy';
+      if (txt.includes('osce') || txt.includes('instruments') || txt.includes('history')) return 'Clinical/OSCE';
+      return 'Endocrinology';
+    }
+
+    function quickAddError(dayId) {
+      const qEl = document.getElementById('quick-err-q');
+      const aEl = document.getElementById('quick-err-a');
+      const q = (qEl?.value || '').trim();
+      const a = (aEl?.value || '').trim();
+      if (!q || !a) {
+        showToast('اكتب السؤال والإجابة الصحيحة أولاً ⚠️');
+        return;
+      }
+      const day = SCHEDULE_DATA.find(d => d.id === dayId) || SCHEDULE_DATA[0];
+      if (!state.errorLog) state.errorLog = [];
+      state.errorLog.unshift({
+        id: 'err_' + Date.now(),
+        unit: guessUnitFromDay(day),
+        dayTitle: `اليوم ${day.id}: ${day.title}`,
+        q,
+        a,
+        mastered: false,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      qEl.value = '';
+      aEl.value = '';
+      renderErrorLog();
+      renderFocusedDay();
+      showToast('تمت الإضافة لقائمة الغلطات 🧠');
+    }
+
+    function addErrorManual() {
+      const unit = document.getElementById('err-unit-input').value;
+      const qEl = document.getElementById('err-q-input');
+      const aEl = document.getElementById('err-a-input');
+      const q = (qEl.value || '').trim();
+      const a = (aEl.value || '').trim();
+      if (!q || !a) {
+        showToast('اكتب السؤال والإجابة الصحيحة أولاً ⚠️');
+        return;
+      }
+      if (!state.errorLog) state.errorLog = [];
+      state.errorLog.unshift({
+        id: 'err_' + Date.now(),
+        unit,
+        dayTitle: 'إضافة يدوية',
+        q,
+        a,
+        mastered: false,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      qEl.value = '';
+      aEl.value = '';
+      renderErrorLog();
+      showToast('تم حفظ النقطة في قائمة الغلطات ✅');
+    }
+
+    let revealedErrorIds = {};
+
+    function renderErrorLog() {
+      const all = state.errorLog || [];
+      const pending = all.filter(e => !e.mastered);
+      const mastered = all.filter(e => e.mastered);
+
+      const tabBadge = document.getElementById('tab-errors-badge');
+      if (tabBadge) {
+        tabBadge.textContent = pending.length;
+        tabBadge.classList.toggle('hidden', pending.length === 0);
+      }
+
+      const totEl = document.getElementById('err-total-count');
+      if (!totEl) return;
+      totEl.textContent = all.length;
+      document.getElementById('err-pending-count').textContent = pending.length;
+      document.getElementById('err-mastered-count').textContent = mastered.length;
+
+      const fUnit = document.getElementById('err-filter-unit')?.value || 'all';
+      const fStatus = document.getElementById('err-filter-status')?.value || 'all';
+
+      const filtered = all.filter(e => {
+        if (fUnit !== 'all' && e.unit !== fUnit) return false;
+        if (fStatus === 'pending' && e.mastered) return false;
+        if (fStatus === 'mastered' && !e.mastered) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('error-log-list');
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 space-y-2 text-slate-400">
+            <div class="text-3xl">🧠</div>
+            <p class="text-xs sm:text-sm font-bold">لا توجد نقاط في قائمة الغلطات حالياً</p>
+            <p class="text-xs">أضف أي سؤال غلطت فيه من هنا أو من الإضافة السريعة داخل صفحة اليوم.</p>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const isShown = !!revealedErrorIds[item.id];
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border transition space-y-2.5 ${
+          item.mastered
+            ? 'bg-tealmed-50/40 dark:bg-tealmed-900/15 border-tealmed-200 dark:border-tealmed-800'
+            : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80'
+        }`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-en text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">${item.unit}</span>
+              <span class="text-[11px] text-slate-400 font-en">${item.date}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleErrorMastered('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                item.mastered
+                  ? 'bg-tealmed-600 text-white'
+                  : 'bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-200 hover:border-tealmed-500'
+              }">
+                ${item.mastered ? '✓ تم التثبيت' : 'تثبيت ✅'}
+              </button>
+              <button type="button" onclick="deleteErrorItem('${item.id}')" title="حذف" class="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition">🗑️</button>
+            </div>
+          </div>
+          <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-relaxed">${item.q}</p>
+          <div>
+            ${isShown
+              ? `<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-tealmed-200 dark:border-tealmed-800 text-xs sm:text-sm font-bold text-tealmed-700 dark:text-tealmed-300 leading-relaxed">${item.a}</div>`
+              : `<button type="button" onclick="toggleErrorAnswer('${item.id}')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">👁️ أظهر الإجابة لاختبار نفسك</button>`
+            }
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function toggleErrorAnswer(id) {
+      revealedErrorIds[id] = !revealedErrorIds[id];
+      renderErrorLog();
+    }
+
+    function toggleErrorMastered(id) {
+      const item = (state.errorLog || []).find(e => e.id === id);
+      if (!item) return;
+      item.mastered = !item.mastered;
+      saveState();
+      renderErrorLog();
+    }
+
+    function deleteErrorItem(id) {
+      state.errorLog = (state.errorLog || []).filter(e => e.id !== id);
+      saveState();
+      renderErrorLog();
+      showToast('تم الحذف من قائمة الغلطات');
+    }
+
+    // Active Recall Flashcard Modal Logic
+    let fcQueue = [];
+    let fcIndex = 0;
+    let fcRevealed = false;
+
+    function openFlashcardMode() {
+      fcQueue = (state.errorLog || []).filter(e => !e.mastered);
+      if (fcQueue.length === 0) {
+        showToast('ممتاز! مفيش نقاط غير مثبتة للمراجعة حالياً 🎉');
+        return;
+      }
+      fcIndex = 0;
+      fcRevealed = false;
+      renderFlashcard();
+      const m = document.getElementById('modal-flashcard');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function renderFlashcard() {
+      if (fcIndex >= fcQueue.length) {
+        closeModal('modal-flashcard');
+        fireConfetti(45);
+        showToast('عاش يا دكتور! خلصت جولة الـ Active Recall بنجاح 🎯');
+        renderErrorLog();
+        return;
+      }
+      const item = fcQueue[fcIndex];
+      document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcQueue.length}`;
+      const body = document.getElementById('fc-body');
+
+      if (!fcRevealed) {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <span class="font-en text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 inline-block">${item.unit}</span>
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-base font-extrabold text-slate-900 dark:text-white leading-relaxed min-h-[110px] flex items-center">
+              ${item.q}
+            </div>
+            <button type="button" onclick="revealFlashcardAnswer()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-sm">
+              👁️ أظهر الإجابة
+            </button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <span class="font-en text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 inline-block">${item.unit}</span>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-300">
+              ${item.q}
+            </div>
+            <div class="p-4 rounded-2xl bg-tealmed-50 dark:bg-tealmed-900/25 border-2 border-tealmed-400 dark:border-tealmed-700 text-sm sm:text-base font-extrabold text-tealmed-800 dark:text-tealmed-200 leading-relaxed">
+              ${item.a}
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button type="button" onclick="rateFlashcard(true)" class="py-3 rounded-xl bg-tealmed-600 hover:bg-tealmed-700 text-white text-xs sm:text-sm font-bold transition">
+                ✅ عرفتها (ثبّتها)
+              </button>
+              <button type="button" onclick="rateFlashcard(false)" class="py-3 rounded-xl bg-ambermed-500 hover:bg-ambermed-600 text-white text-xs sm:text-sm font-bold transition">
+                🔄 لسه بتلخبط (راجعها تاني)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function revealFlashcardAnswer() {
+      fcRevealed = true;
+      renderFlashcard();
+    }
+
+    function rateFlashcard(mastered) {
+      const item = fcQueue[fcIndex];
+      if (mastered) {
+        const real = (state.errorLog || []).find(e => e.id === item.id);
+        if (real) real.mastered = true;
+        saveState();
+      }
+      fcIndex++;
+      fcRevealed = false;
+      renderFlashcard();
+    }
+
+    // -----------------------------------------------------------------------
+    // TALLY MARKS BOARD & 73-DAY INTERACTIVE MAP (TAB 2)
+    // -----------------------------------------------------------------------
+    function renderTallyBoard() {
+      const doneDays = getCompletedDaysCount();
+      const doneTasks = getCompletedTasksCount();
+      const streak = getStreakCount();
+
+      document.getElementById('tally-done-count').textContent = doneDays;
+      document.getElementById('tally-tasks-count').textContent = doneTasks;
+      document.getElementById('tally-streak-count').textContent = streak;
+
+      const board = document.getElementById('tally-board-container');
+      board.innerHTML = '';
+
+      if (doneDays === 0) {
+        board.innerHTML = `
+          <div class="text-center space-y-2 text-slate-400">
+            <div class="text-4xl">✍️</div>
+            <p class="text-sm font-bold">لم تنجز أي يوم كامل بعد!</p>
+            <p class="text-xs">أتمّ المهام الثلاثة في يومك الأول لتبدأ رسم أول شرطة Tally هنا.</p>
+          </div>`;
+      } else {
+        const fullBundles = Math.floor(doneDays / 5);
+        const rem = doneDays % 5;
+        for (let i = 1; i <= fullBundles; i++) {
+          board.appendChild(createTallySVG(5, i));
+        }
+        if (rem > 0) {
+          board.appendChild(createTallySVG(rem, fullBundles + 1));
+        }
+      }
+
+      // 73-day grouped interactive map
+      const groups = [
+        { title: '🔥 مرحلة التسخين (15 ديسمبر – 1 يناير)', phases: ['warmup'], baseColor: 'bg-ambermed-50 dark:bg-ambermed-600/10 text-ambermed-800 dark:text-amber-300 hover:bg-ambermed-100' },
+        { title: '📚 أسابيع الدراسة 1–3 (2 يناير – 22 يناير)', phases: ['w1', 'w2', 'w3'], baseColor: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' },
+        { title: '🟣 إجازة منتصف العام (23 يناير – 5 فبراير)', phases: ['vac1', 'vac2'], baseColor: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100' },
+        { title: '📚 أسابيع الدراسة 4–5 (6 فبراير – 19 فبراير)', phases: ['w4', 'w5'], baseColor: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' },
+        { title: '🎯 أسبوع المراجعة وامتحان الراوند (20 – 25 فبراير)', phases: ['w6'], baseColor: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100' },
+      ];
+
+      const mapWrap = document.getElementById('day-heatmap-grouped');
+      mapWrap.innerHTML = '';
+
+      groups.forEach(g => {
+        const days = SCHEDULE_DATA.filter(d => g.phases.includes(d.phase));
+        const sec = document.createElement('div');
+        sec.className = 'space-y-2';
+        sec.innerHTML = `<div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">${g.title}</div>`;
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-6 sm:grid-cols-10 md:grid-cols-14 gap-2';
+
+        days.forEach(d => {
+          const done = isDayComplete(d.id);
+          const partial = isDayPartial(d.id);
+          const isCurrent = d.id === state.currentDayId;
+          const btn = document.createElement('button');
+          btn.title = `${formatArDate(d.date)} — ${d.title}`;
+          btn.onclick = () => goToDay(d.id);
+          btn.className = `h-10 rounded-xl font-en text-xs font-extrabold transition flex items-center justify-center border-2 ${
+            isCurrent ? 'border-slate-900 dark:border-white scale-105' : 'border-transparent'
+          } ${
+            done ? 'bg-tealmed-600 text-white shadow-sm'
+            : partial ? 'bg-ambermed-500 text-white'
+            : g.baseColor
+          }`;
+          btn.textContent = d.id;
+          grid.appendChild(btn);
+        });
+
+        sec.appendChild(grid);
+        mapWrap.appendChild(sec);
+      });
+    }
+
+    function createTallySVG(count, labelNum) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col items-center gap-1 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70';
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', '66'); svg.setAttribute('height', '50'); svg.setAttribute('viewBox', '0 0 66 50');
+
+      const xs = [12, 24, 36, 48];
+      const color = count === 5 ? '#D97706' : '#0D9488';
+      for (let i = 0; i < Math.min(count, 4); i++) {
+        const l = document.createElementNS(ns, 'line');
+        l.setAttribute('x1', xs[i]); l.setAttribute('y1', '8');
+        l.setAttribute('x2', xs[i]); l.setAttribute('y2', '42');
+        l.setAttribute('stroke', color); l.setAttribute('stroke-width', '4.5'); l.setAttribute('stroke-linecap', 'round');
+        l.classList.add('tally-stroke');
+        svg.appendChild(l);
+      }
+      if (count === 5) {
+        const s = document.createElementNS(ns, 'line');
+        s.setAttribute('x1', '5'); s.setAttribute('y1', '36');
+        s.setAttribute('x2', '57'); s.setAttribute('y2', '14');
+        s.setAttribute('stroke', '#0D9488'); s.setAttribute('stroke-width', '4.5'); s.setAttribute('stroke-linecap', 'round');
+        s.classList.add('tally-stroke');
+        svg.appendChild(s);
+      }
+      const lbl = document.createElement('span');
+      lbl.className = 'font-en text-[11px] font-bold text-slate-400';
+      lbl.textContent = count === 5 ? `🏅 #${labelNum}` : `+${count}`;
+      wrap.appendChild(svg); wrap.appendChild(lbl);
+      return wrap;
+    }
+
+    // -----------------------------------------------------------------------
+    // RESOURCES & TRACK SELECTION (TAB 3)
+    // -----------------------------------------------------------------------
+    function selectTrack(trackId) {
+      state.track = trackId;
+      saveState();
+      renderResources();
+      renderFocusedDay();
+      showToast(trackId === 'nadine' ? 'تم تفعيل مسار د. نادين وتحديث مصادر الأيام ✅' : 'تم تفعيل مسار د. خالد + المندوه وتحديث مصادر الأيام ✅');
+    }
+
+    function renderResources() {
+      const isNadine = state.track === 'nadine';
+      document.getElementById('header-track-text').textContent = isNadine ? 'مسار د. نادين' : 'مسار د. خالد + المندوه';
+      document.getElementById('side-track-desc').innerHTML = isNadine
+        ? 'تذاكر من <strong>Board Notes 2025</strong> + قوائم يوتيوب (2024/2025) و <strong>Examination Hub</strong> على موقعها الجديد. الفيديوهات والروابط تظهر لك تلقائياً في كل يوم.'
+        : 'تذاكر من <strong>Summary El-Mandooh</strong> + <strong>دياجرامات د. خالد</strong> + ملف <strong>Miscellaneous</strong>، مع الخلطة الذهبية لفيديوهات د. خالد (2026+2025+2022).';
+
+      // Update Track Cards & Choose Buttons
+      const cardNadine = document.getElementById('track-card-nadine');
+      const cardKhaled = document.getElementById('track-card-khaled');
+      const btnNadine = document.getElementById('btn-choose-nadine');
+      const btnKhaled = document.getElementById('btn-choose-khaled');
+
+      if (isNadine) {
+        cardNadine.className = 'rounded-2xl p-5 border-2 border-tealmed-500 bg-tealmed-50/40 dark:bg-tealmed-900/15 transition flex flex-col justify-between gap-4';
+        cardKhaled.className = 'rounded-2xl p-5 border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 transition flex flex-col justify-between gap-4';
+        btnNadine.className = 'w-full py-2.5 rounded-xl text-xs font-bold transition bg-tealmed-600 text-white shadow-sm';
+        btnNadine.textContent = '✓ هذا هو مسارك النشط حالياً';
+        btnKhaled.className = 'w-full py-2.5 rounded-xl text-xs font-bold transition bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-ambermed-600 hover:text-white';
+        btnKhaled.textContent = 'تفعيل مسار د. خالد + المندوه';
+      } else {
+        cardKhaled.className = 'rounded-2xl p-5 border-2 border-ambermed-500 bg-ambermed-50/40 dark:bg-ambermed-600/10 transition flex flex-col justify-between gap-4';
+        cardNadine.className = 'rounded-2xl p-5 border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 transition flex flex-col justify-between gap-4';
+        btnKhaled.className = 'w-full py-2.5 rounded-xl text-xs font-bold transition bg-ambermed-600 text-white shadow-sm';
+        btnKhaled.textContent = '✓ هذا هو مسارك النشط حالياً';
+        btnNadine.className = 'w-full py-2.5 rounded-xl text-xs font-bold transition bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-tealmed-600 hover:text-white';
+        btnNadine.textContent = 'تفعيل مسار د. نادين';
+      }
+
+      // Render Printable Files Checklist
+      const filesEl = document.getElementById('files-checklist');
+      filesEl.innerHTML = '';
+      PRINTABLE_FILES.filter(f => f.track === 'both' || f.track === state.track).forEach(f => {
+        const checked = !!state.files[f.id];
+        const lbl = document.createElement('label');
+        lbl.className = `flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+          checked
+            ? 'bg-tealmed-50/50 dark:bg-tealmed-900/20 border-tealmed-300 dark:border-tealmed-800'
+            : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80 hover:border-tealmed-400'
+        }`;
+        lbl.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleFile('${f.id}')" class="mt-1 w-4 h-4 rounded accent-tealmed-600 shrink-0" />
+          <div class="min-w-0">
+            <div class="font-en text-xs sm:text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${f.name}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${f.desc}</div>
+          </div>
+        `;
+        filesEl.appendChild(lbl);
+      });
+    }
+
+    function toggleFile(fileId) {
+      state.files[fileId] = !state.files[fileId];
+      saveState();
+      renderResources();
+    }
+
+    function copyUrl(url) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('تم نسخ الرابط بنجاح 📋');
+      } catch (err) {
+        showToast('تعذر نسخ الرابط، يمكنك فتحه مباشرة');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // WRITTEN BANK (TAB 4)
+    // -----------------------------------------------------------------------
+    function renderWrittenList() {
+      const q = (document.getElementById('written-search')?.value || '').trim().toLowerCase();
+      const listEl = document.getElementById('written-list');
+      listEl.innerHTML = '';
+
+      const doneCount = WRITTEN_QUESTIONS.filter(item => !!state.written[item.id]).length;
+      document.getElementById('written-progress-badge').textContent = `${doneCount} / ${WRITTEN_QUESTIONS.length}`;
+
+      const filtered = WRITTEN_QUESTIONS.filter(item =>
+        !q || item.topic.toLowerCase().includes(q) || item.text.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">لا توجد أسئلة مطابقة للبحث.</div>';
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const checked = !!state.written[item.id];
+        const lbl = document.createElement('label');
+        lbl.className = `flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+          checked
+            ? 'bg-tealmed-50/40 dark:bg-tealmed-900/20 border-tealmed-300 dark:border-tealmed-800'
+            : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/80 hover:border-tealmed-400'
+        }`;
+        lbl.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWritten('${item.id}')" class="mt-1 w-4 h-4 rounded accent-tealmed-600 shrink-0" />
+          <div class="flex-1 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-en text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">#${idx + 1}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-ambermed-100 dark:bg-ambermed-600/20 text-ambermed-800 dark:text-amber-300">${item.topic}</span>
+            </div>
+            <p class="font-en text-sm font-bold leading-relaxed ${checked ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${item.text}</p>
+          </div>
+        `;
+        listEl.appendChild(lbl);
+      });
+    }
+
+    function toggleWritten(id) {
+      state.written[id] = !state.written[id];
+      saveState();
+      renderWrittenList();
+    }
+
+    // -----------------------------------------------------------------------
+    // POMODORO TIMER
+    // -----------------------------------------------------------------------
+    let pomoDurationMins = 25;
+    let pomoSecondsLeft = 25 * 60;
+    let pomoMode = 'focus';
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    function updatePomoUI() {
+      const m = Math.floor(pomoSecondsLeft / 60);
+      const s = pomoSecondsLeft % 60;
+      document.getElementById('pomo-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('pomo-mode-badge').textContent = pomoMode === 'focus' ? 'تركيز' : 'راحة';
+      document.getElementById('pomo-start-btn').textContent = pomoRunning ? 'إيقاف مؤقت' : 'ابدأ الجلسة';
+      document.getElementById('pomo-today-mins').textContent = `${state.studyMins.today} min`;
+      document.getElementById('pomo-total-mins').textContent = `${state.studyMins.total} min`;
+
+      document.querySelectorAll('.pomo-preset').forEach(btn => {
+        const active = Number(btn.dataset.pomo) === pomoDurationMins;
+        btn.className = active
+          ? 'pomo-preset py-1.5 rounded-xl text-xs font-bold bg-tealmed-600 text-white transition'
+          : 'pomo-preset py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+      });
+    }
+
+    function setPomoPreset(mins, mode) {
+      if (pomoRunning) togglePomo();
+      pomoDurationMins = mins;
+      pomoSecondsLeft = mins * 60;
+      pomoMode = mode;
+      updatePomoUI();
+    }
+
+    function togglePomo() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        pomoRunning = false;
+      } else {
+        pomoRunning = true;
+        pomoInterval = setInterval(() => {
+          if (pomoSecondsLeft > 0) {
+            pomoSecondsLeft--;
+            updatePomoUI();
+          } else {
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoRunning = false;
+            playChime();
+            if (pomoMode === 'focus') {
+              const todayStr = new Date().toISOString().slice(0, 10);
+              if (state.studyMins.date !== todayStr) {
+                state.studyMins = { date: todayStr, today: 0, total: state.studyMins.total || 0 };
+              }
+              state.studyMins.today += pomoDurationMins;
+              state.studyMins.total += pomoDurationMins;
+              saveState();
+              fireConfetti(35);
+              showToast(`عاش! أنهيت جلسة تركيز (${pomoDurationMins} دقيقة) 🎉`);
+            } else {
+              showToast('انتهت فترة الراحة — جاهز للجلسة القادمة! 💪');
+            }
+            pomoSecondsLeft = pomoDurationMins * 60;
+            updatePomoUI();
+          }
+        }, 1000);
+      }
+      updatePomoUI();
+    }
+
+    function resetPomo() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        pomoRunning = false;
+      }
+      pomoSecondsLeft = pomoDurationMins * 60;
+      updatePomoUI();
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // BACKUP, IMPORT & RESET
+    // -----------------------------------------------------------------------
+    function openBackupModal() {
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      const m = document.getElementById('modal-backup');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function exportBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gynecology_groupB_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية بنجاح ⬇️');
+      } catch (e) {
+        showToast('حدث خطأ أثناء تصدير النسخة الاحتياطية');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          saveState();
+          applyTheme();
+          updateCountdowns();
+          updateDashboardStrip();
+          renderResources();
+          renderWrittenList();
+          renderErrorLog();
+          updatePomoUI();
+          switchTab(state.activeTab || 'today');
+          closeModal('modal-backup');
+          showToast('تم استيراد النسخة الاحتياطية بنجاح ⬆️');
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح ❌');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetProgress() {
+      const keepTheme = state.theme;
+      state = structuredClone(DEFAULT_STATE);
+      state.theme = keepTheme;
+      saveState();
+      applyTheme();
+      updateCountdowns();
+      updateDashboardStrip();
+      renderResources();
+      renderWrittenList();
+      renderErrorLog();
+      updatePomoUI();
+      switchTab('today');
+      closeModal('modal-backup');
+      showToast('تم تصفير التقدم بالكامل 🔄');
+    }
+
+    // -----------------------------------------------------------------------
+    // TOAST & CONFETTI
+    // -----------------------------------------------------------------------
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-lg border border-slate-700 transition-all duration-300';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function fireConfetti(count = 40) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#14B8A6', '#F59E0B', '#6366F1', '#F43F5E', '#10B981'];
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // -----------------------------------------------------------------------
+    // INITIALIZATION
+    // -----------------------------------------------------------------------
+    window.onload = function () {
+      applyTheme();
+      updateCountdowns();
+      setInterval(updateCountdowns, 30000);
+      updateDashboardStrip();
+      renderResources();
+      renderWrittenList();
+      renderErrorLog();
+      updatePomoUI();
+      switchTab(state.activeTab || 'today');
+    };
+  </script>
+</body>
+</html>
