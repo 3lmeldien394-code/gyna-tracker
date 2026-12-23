@@ -76,6 +76,14 @@
       z-index: 100;
     }
   </style>
+    <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0D9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="موديول النسا" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-tealmed-500/20 selection:text-tealmed-700">
 
@@ -3008,6 +3016,16 @@
       updatePomoUI();
       switchTab(state.activeTab || 'today');
     };
+  </script>
+    <!-- Register Service Worker for PWA -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('SW registered'))
+          .catch((err) => console.log('SW registration failed:', err));
+      });
+    }
   </script>
 </body>
 </html>
